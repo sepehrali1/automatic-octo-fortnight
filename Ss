@@ -1,0 +1,2929 @@
+-- SSKID V13.3 — Delta Compatible
+-- Line 1 = comment (if line 1 errors, it's Delta wrapper, not this script)
+
+local _OK, _ERR = pcall(function()
+  print("[SSKID] boot start")
+
+  local userInputService = game:GetService("UserInputService")
+  local tweenService = game:GetService("TweenService")
+  local soundService = game:GetService("SoundService")
+  local contentProvider = game:GetService("ContentProvider")
+  local runService = game:GetService("RunService")
+  local guiService = game:GetService("GuiService")
+  local coreGui = game:GetService("CoreGui")
+  local lighting = game:GetService("Lighting")
+  local players = game:GetService("Players")
+  local starterGui = game:GetService("StarterGui")
+  local replicatedStorage = game:GetService("ReplicatedStorage")
+  local httpService = game:GetService("HttpService")
+  local localPlayer = players.LocalPlayer
+
+  print("[SSKID] services ok")
+
+  local playerGui = localPlayer:WaitForChild("PlayerGui")
+  if gethui then
+    local v1, v2 = pcall(gethui)
+    if v1 and v2 then playerGui = v2 end
+  end
+
+  print("[SSKID] playerGui ok")
+
+  pcall(function()
+    local oldCore = coreGui:FindFirstChild("SskidReborn")
+    if oldCore then oldCore:Destroy() end
+    local oldGui = playerGui:FindFirstChild("SskidReborn")
+    if oldGui then oldGui:Destroy() end
+    local sskidMusic = soundService:FindFirstChild("SskidMusic")
+    if sskidMusic then sskidMusic:Destroy() end
+    local sskidBlur = lighting:FindFirstChild("SskidBlur")
+    if sskidBlur then sskidBlur:Destroy() end
+  end)
+
+  local LANG = "en"
+  local STRINGS = {
+    en = {
+      welcome = "Welcome to Sskid Panel!\n\nNew UI, better scripts, and search.\n\n%d hub scripts loaded.",
+      search = "Search scripts...", noResults = 'No results for "%s"',
+      loading = "Loading %s...", unavailable = "Unavailable: %s",
+      audioFail = "Audio could not be loaded", volume = "Volume: %d%%",
+      playlist = "Playlist (%d tracks)", aboutTitle = "About Sskid Panel",
+      aboutText = "Panel updated with %d hub scripts.\nType in the search box to filter by name or URL.",
+      version = "Sskid Panel v13.3 - %d hubs", scripts = "Sskid Panel",
+      hubLabel = "Sskid Panel - %d hubs", executing = "Executing",
+      loaded = "Loaded", failed = "Failed: %s", copied = "Copied",
+      backdropBlur = "Backdrop Blur", enabled = "Enabled", disabled = "Disabled",
+      pulse = "Panel Pulse", sweep = "Accent Sweep", intro = "Intro Bounce",
+      animPlayed = "Animation played", pickLang = "Choose your language",
+      pickLangSub = "Pick the language for the panel", english = "English",
+      persian = "Farsi", all = "All", ui = "UI", movement = "Movement",
+      hubs = "Hubs", admin = "Admin", troll = "Troll", backdoor = "Backdoor", misc = "Misc",
+    },
+    fa = {
+      welcome = "سلامممم! به پنل Sskid خوش اومدی.\n\nUI جدید، اسکریپت‌های بهتر، و سرچ.\n\n%d اسکریپت هاب لود شد.",
+      search = "جستجوی اسکریپت...", noResults = 'نتیجه‌ای برای "%s" پیدا نشد',
+      loading = "در حال لود %s...", unavailable = "غیرفعال: %s",
+      audioFail = "صدا لود نشد", volume = "صدا: %d%%",
+      playlist = "پلی‌لیست (%d آهنگ)", aboutTitle = "درباره پنل Sskid",
+      aboutText = "پنل با %d اسکریپت هاب آپدیت شد.\nتوی باکس سرچ اسم یا URL تایپ کن تا فیلتر کنه.",
+      version = "پنل Sskid نسخه ۱۳.۳ - %d هاب", scripts = "پنل Sskid",
+      hubLabel = "پنل Sskid - %d هاب", executing = "در حال اجرا",
+      loaded = "اجرا شد", failed = "خطا: %s", copied = "کپی شد",
+      backdropBlur = "بلور پس‌زمینه", enabled = "روشن", disabled = "خاموش",
+      pulse = "پالس پنل", sweep = "جاروب رنگ", intro = "انیمیشن ورود",
+      animPlayed = "انیمیشن اجرا شد", pickLang = "زبانت رو انتخاب کن",
+      pickLangSub = "زبان پنل رو انتخاب کن", english = "English",
+      persian = "فارسی", all = "همه", ui = "UI", movement = "حرکت",
+      hubs = "هاپ‌ها", admin = "ادمین", troll = "ترول", backdoor = "بک‌دور", misc = "متفرقه",
+    }
+  }
+
+  local function T(key, ...)
+    local s = STRINGS[LANG][key] or key
+    if select("#", ...) > 0 then return string.format(s, ...) end
+    return s
+  end
+
+  local HUB_SCRIPTS = {
+    {"Infinite Yield","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/infyield","Hubs","اینفینیت یلد"},
+    {"JerkOff","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script17","Hubs","جرک آف"},
+    {"DropTools","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script15","Hubs","دراپ تولز"},
+    {"Sword And Slap Reach","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script14","Hubs","ریچ شمشیر و اسلپ"},
+    {"Anti Slap","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script12","Hubs","آنتی اسلپ"},
+    {"Super Ring","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script13","Hubs","سوپر رینگ"},
+    {"Tp Tool","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script11","Hubs","تی‌پی تول"},
+    {"Black Hole","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script480","Hubs","بلک هول"},
+    {"Scperr FE","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script403","Hubs","اس‌سی‌پی‌ای‌آر اف‌ای"},
+    {"Sword Kill All","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script562","Hubs","کیل ال شمشیر"},
+    {"Fly","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script10","Hubs","پرواز"},
+    {"FE Trolling GUI","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script670","Hubs","ترولینگ گوی اف‌ای"},
+    {"FE Telekinesis","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script659","Hubs","تله‌کینزیس اف‌ای"},
+    {"Invisible","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/getout","Hubs","نامرئی"},
+    {"Animation Gui (R6)","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script6","Hubs","انیمیشن گوی (R6)"},
+    {"NPC Controller","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script653","Hubs","کنترل ان‌پی‌سی"},
+    {"Doors","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/Script5","Hubs","دورز"},
+    {"99 Nights in Forest","https://files.vapevoidware.xyz/VapeVoidware/VW-Add/main/loader2.lua","Hubs","۹۹ شب در جنگل"},
+    {"Aimbot","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script36","Hubs","ایم‌بات"},
+    {"Aimbot V2 With ESP","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script508","Hubs","ایم‌بات وی۲ با ای‌اس‌پی"},
+    {"C00LGUI","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/Script3","Hubs","کول گوی"},
+    {"C00LCLAN","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/C00LCLAN","Hubs","کول کلن"},
+    {"i0rb","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script4","Hubs","آی‌زیرو"},
+    {"BackDoor","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script20","Hubs","بک‌دور"},
+    {"SuperPower Simulator","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script22","Hubs","سوپرپاور سیمولیتور"},
+    {"FreeCam","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script24","Hubs","فریم کم"},
+    {"Pro Click Panel","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script33","Hubs","پرو کلیک پنل"},
+    {"Wall Hop","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script39","Hubs","وال هاپ"},
+    {"Musics","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script61","Hubs","موزیک‌ها"},
+    {"F3X (Client)","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script712","Hubs","اف‌تری‌ایکس (کلاینت)"},
+    {"NPC ESP","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script45","Hubs","ان‌پی‌سی ای‌اس‌پی"},
+    {"FE Fighter","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script48","Hubs","فایتر اف‌ای"},
+    {"Control Unanchored","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script57","Hubs","کنترل آنانکورد"},
+    {"Reverse Flash","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/Reverse%20FLASH","Hubs","ریورس فلش"},
+    {"Numero Ware Mod","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/NumeroMOD","Hubs","نومرو ور ماد"},
+    {"Numero Ware","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/NumeroORG","Hubs","نومرو ور"},
+    {"Illusion","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script63","Hubs","ایلوشن"},
+    {"Touch Interest Farm","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/MASTERProject","Hubs","تاچ اینترست فارم"},
+    {"F3X OP HACK","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/COOLF3XMASTERGUI","Hubs","اف‌تری‌ایکس او‌پی هک"},
+    {"Gamepassed","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/Gamepass","Hubs","گیم‌پس"},
+    {"Remote Event Hack","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/RemoteEventCOOL","Hubs","هک ریموت ایونت"},
+    {"FE Parkour (R6)","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script78","Hubs","پارکور اف‌ای (R6)"},
+    {"FlashPoint","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script77","Hubs","فلش‌پوینت"},
+    {"MoonSec V3 Deobfuscator","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script76","Hubs","مون‌سک وی۳ دی‌ابفوسکیتور"},
+    {"Value Editor","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script75","Hubs","ولیم ادیتور"},
+    {"AntiCheat Bypass(OpenSource)","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script74","Hubs","بای‌پس آنتی‌چیت"},
+    {"PsychoAnim (R6)","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script65","Hubs","سایکو انیم (R6)"},
+    {"KillerAnim (R6)","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script66","Hubs","کیلر انیم (R6)"},
+    {"Animation Pack (R15)","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script301","Hubs","انیمیشن پک (R15)"},
+    {"FlingThingsAndPepole","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script71","Hubs","فلینگ اجسام و آدم‌ها"},
+    {"Universal God Mode","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script86","Hubs","گاد مود یونیورسال"},
+    {"FE Bring(NotWorkOnAllGames)","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script84","Hubs","برینگ اف‌ای"},
+    {"FE Grab Parts(Unanchored)","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/Project11","Hubs","گراب پارس اف‌ای"},
+    {"Code Door Hack","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/scriptHack1","Hubs","هک در کد"},
+    {"Super Ring V6","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/nicebro1","Hubs","سوپر رینگ وی۶"},
+    {"FE Homelander (R15)","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script96","Hubs","هوم‌لندر اف‌ای (R15)"},
+    {"Uhhhhh Reanimate","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/reanim","Hubs","ری‌انیمیت اه"},
+    {"Warehause Reanim","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script135","Hubs","ورهاوس ری‌انیم"},
+    {"TPS Street Soccer","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script91","Hubs","تی‌پی‌اس استریت ساکر"},
+    {"Remote Explorer","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/b4inder","Hubs","ریموت اکسپلورر"},
+    {"Iran Tower","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script94","Hubs","برج ایران"},
+    {"VR7","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/vr7","Hubs","وی‌آر۷"},
+    {"Energize AnimGui","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/test1","Hubs","انرژایز انیم گوی"},
+    {"FE Headless","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script102","Hubs","هدلس اف‌ای"},
+    {"Ultra Instinct","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/UltraSkiddedGoku","Hubs","اولترا اینستینکت"},
+    {"Dropkick (R15)","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script129","Hubs","دراپ‌کیک (R15)"},
+    {"AquaMatrix AnimGui","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script113","Hubs","آکواماتریکس انیم گوی"},
+    {"Lalol Hub Backdoor","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script134","Hubs","لول هاب بک‌دور"},
+    {"Immortality C00L","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script126","Hubs","جاودانگی کول"},
+    {"FE Tool Orbit","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/newahh","Hubs","اوربیت تول اف‌ای"},
+    {"FE Tool PP","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/newahh2","Hubs","تول پی‌پی اف‌ای"},
+    {"FE Train (R15)","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script149","Hubs","ترین اف‌ای (R15)"},
+    {"FE Levitate (R15)","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script156","Hubs","لویتیت اف‌ای (R15)"},
+    {"Invicible Fly (R15)","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script213","Hubs","فلای شکست‌ناپذیر (R15)"},
+    {"Music Hack OP","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script95","Hubs","هک موزیک او‌پی"},
+    {"FE Grab NPC","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script127","Hubs","گراب ان‌پی‌سی اف‌ای"},
+    {"FE Kill All(UnanchoredPart)","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script124","Hubs","کیل ال اف‌ای (پارت آنانکورد)"},
+    {"FE Sonic (R15)","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script150","Hubs","سونیک اف‌ای (R15)"},
+    {"ObbyForFreeAdmin","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/obby","Hubs","ابی فور فری ادمین"},
+    {"UnanchoredMonster","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/scriptrandom1","Hubs","آنانکورد مانستر"},
+    {"OP Tool Activator","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script201","Hubs","او‌پی تول اکتیویتور"},
+    {"Adonis Bypass","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/bypassrspy","Hubs","بای‌پس ادونیس"},
+    {"Anti Void(ForAntiBang)","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/scriptcool2","Hubs","آنتی ووید"},
+    {"Cryptic Hub","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/cryptic","Hubs","کریپتیک هاب"},
+    {"Ammo Catcher V3","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/scriptproject213","Hubs","امو کچر وی۳"},
+    {"Invicible Fly (R6)","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script378","Hubs","فلای شکست‌ناپذیر (R6)"},
+    {"AntiCheatBypass V2","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/bygray","Hubs","آنتی‌چیت بای‌پس وی۲"},
+    {"XVC Hub","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/XVC","Hubs","ایکس‌وی‌سی هاب"},
+    {"Chat Scammer(Mimic)","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script498","Hubs","چت اسکمر (میمیک)"},
+    {"Anti Bang","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script504","Hubs","آنتی بنگ"},
+    {"Product GUI","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/scriptskidded1","Hubs","پروداکت گوی"},
+    {"DupeTools By C00LHACK","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script599","Hubs","دوپ‌تولز"},
+    {"ClientSide Bring","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script680","Hubs","کلاینت‌ساید برینگ"},
+    {"Crash Server(CustomChatGames)","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script516","Hubs","کرش سرور"},
+    {"Quirky CMD","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/newbro1","Hubs","کوارکی سی‌ام‌دی"},
+    {"Slap Hack(NotWorkOnAllGames)","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script507","Hubs","اسلپ هک"},
+    {"Remote Target Mode","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script503","Hubs","ریموت تارگت مود"},
+    {"Hydroxide RemoteSpy","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/hydroxide3","Hubs","های‌دروکساید ریموت‌اسپای"},
+    {"C00LKIDD Executor 2025","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script511","Hubs","کول‌کید اجرا ۲۰۲۵"},
+    {"Seluwia Remake","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script509","Hubs","سلویا ریمیک"},
+    {"FE Mood Changer","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script601","Hubs","مودی چنجر اف‌ای"},
+    {"Copy Game","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script681","Hubs","کپی گیم"},
+    {"InvisFling V3","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script683","Hubs","اینویس‌فلینگ وی۳"},
+    {"SystemBroken","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script672","Hubs","سیستم بروکن"},
+    {"BypassSkybox(BackdooredGames)","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/skpanc","Hubs","بای‌پس اسکای‌باکس"},
+    {"Fire Parts V2","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script650","Hubs","فایر پارس وی۲"},
+    {"New Animations (R6)","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script578","Hubs","انیمیشن جدید (R6)"},
+    {"FH7","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/fh7","Hubs","اف‌اچ۷"},
+    {"NoclipBypass Prison Life","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script572","Hubs","نوکلیپ بای‌پس پرایزن لایف"},
+    {"Pshade Ultimate","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script631","Hubs","پی‌شید آلتیمیت"},
+    {"MultiTools V1","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script621","Hubs","مالتی‌تولز وی۱"},
+    {"Visual Snake","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/testscriptsnake","Hubs","ویژوال اسنیک"},
+    {"FE Tool Giver","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script761","Hubs","تول گیور اف‌ای"},
+    {"FE Animations GUI","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script641","Hubs","انیمیشن گوی اف‌ای"},
+    {"Visual Cosmic Garou","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script694","Hubs","ویژوال کازمیک گارو"},
+    {"7yd7 Emotes","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script199","Hubs","اموت‌های 7yd7"},
+    {"Emote Player/Logger OP","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script197","Hubs","اموت پلیر/لوگر"},
+    {"F3X Map Export","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script274","Hubs","اف‌تری‌ایکس مپ اکسپورت"},
+    {"F3X Reanimate","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script725","Hubs","اف‌تری‌ایکس ری‌انیمیت"},
+    {"Simple Anti Bang","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script452","Hubs","آنتی بنگ ساده"},
+    {"Boombox ID Extract","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script571","Hubs","بوم‌باکس آی‌دی اکسترکت"},
+    {"Walk Fling","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script341","Hubs","واک فلینگ"},
+    {"Black Hole V2","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script219","Hubs","بلک هول وی۲"},
+    {"Black Hole V3","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script267","Hubs","بلک هول وی۳"},
+    {"FE Admin Commands","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script412","Hubs","کامندهای ادمین اف‌ای"},
+    {"English Chat Bypass","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script291","Hubs","بای‌پس چت انگلیسی"},
+    {"Persian Chat Bypass","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script310","Hubs","بای‌پس چت فارسی"},
+    {"Object Control Panel","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script269","Hubs","پنل کنترل آبجکت"},
+    {"FE Tool Rotate","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script268","Hubs","روتیت تول اف‌ای"},
+    {"Telekinesis Panel","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script617","Hubs","پنل تله‌کینزیس"},
+    {"Synapse X Executor","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script861","Hubs","سیناپس ایکس اجرا"},
+    {"FE Shove(NotWorkOnAllGames)","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script288","Hubs","شو اف‌ای"},
+    {"Inventory Viewer","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script781","Hubs","اینونتوری ویور"},
+    {"FE Ink Monster (R15)","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/scripttestbruh","Hubs","اینک مانستر اف‌ای (R15)"},
+    {"FE Control Player(NotWorkOnAllGames)","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script629","Hubs","کنترل پلیر اف‌ای"},
+    {"FE Tool Grip Hub","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script630","Hubs","تول گریپ هاب اف‌ای"},
+    {"FE Transformer (R15)","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script628","Hubs","ترنسفورمر اف‌ای (R15)"},
+    {"FE Horror Animation (R15)","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script627","Hubs","انیمیشن ترسناک اف‌ای (R15)"},
+    {"CORE15 AnimGui OP (R15)","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script626","Hubs","کور۱۵ انیم گوی او‌پی"},
+    {"FE Twerk (R15)","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script625","Hubs","تورک اف‌ای (R15)"},
+    {"Gaze Emotes","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/gaze","Hubs","گاز اموتز"},
+    {"Loadstring Script Extractor","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/scriptverytest","Hubs","لودسترینگ اکسترکتور"},
+    {"ESP Unanchored","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script249","Hubs","ای‌اس‌پی آنانکورد"},
+    {"FE Boombox Visualizer","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/scriptrea14","Hubs","بوم‌باکس ویژوالایزر اف‌ای"},
+    {"ClientSide Tool Remover","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script417","Hubs","حذف تول کلاینت‌ساید"},
+    {"FE Boombox Visualizer 2","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/scriptrea20","Hubs","بوم‌باکس ویژوالایزر ۲"},
+    {"Remote Spy For Solara","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script418","Hubs","ریموت اسپای سولارا"},
+    {"Hitbox Expander","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script713","Hubs","هیت‌باکس اکسپندر"},
+    {"Underground","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script717","Hubs","آندرگراند"},
+    {"Proxy Aura","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script741","Hubs","پراکسی آورا"},
+    {"Tool Fling","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script726","Hubs","تول فلینگ"},
+    {"Death Note","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script619","Hubs","دث نوت"},
+    {"FE NPC Orbit","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script743","Hubs","ان‌پی‌سی اوربیت اف‌ای"},
+    {"Multi Fling","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/iplogger","Hubs","مالتی فلینگ"},
+    {"OP Disabler","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script469","Hubs","او‌پی دیسیبلر"},
+    {"Enable Respawn Button","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script751","Hubs","فعال‌سازی ریسپاون"},
+    {"FE Sound(NotWorkOnAllGames)","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script532","Hubs","ساند اف‌ای"},
+    {"Tool Activator V2(NotWorkOnAllTools)","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script541","Hubs","تول اکتیویتور وی۲"},
+    {"HD Admin Rank Giver(ClientSide)","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/shittyscript","Hubs","اچ‌دی ادمین رنک گیور"},
+    {"FE Seraphic Aura (R6)","https://raw.githubusercontent.com/j62153612-arch/shittyrepostry/refs/heads/main/script4","Hubs","سرافیک آورا اف‌ای"},
+    {"ENV LOGGER","https://raw.githubusercontent.com/j62153612-arch/shittyrepostry/refs/heads/main/script5","Hubs","لاگر محیط"},
+    {"Maseless Hub","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script159","Hubs","میس‌لس هاب"},
+    {"Proxy Master","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script360","Hubs","پراکسی مستر"},
+    {"Gui Enabler","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script361","Hubs","گوی انیبلر"},
+    {"Classic Btools Remake","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/test27","Hubs","کلاسیک بی‌تولز"},
+    {"Server Finder","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script816","Hubs","سرور فایندر"},
+    {"Dex","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/dex2","Hubs","دکس"},
+    {"Dex ++","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/dex","Hubs","دکس ++"},
+    {"FE Splash Sound","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script116216","Hubs","اسپلش ساند اف‌ای"},
+    {"C00LHACK ORBIT Unanchored","https://raw.githubusercontent.com/j62153612-arch/shittyrepostry/refs/heads/main/script8","Hubs","اوربیت آنانکورد"},
+    {"Roblox Egor UI","https://raw.githubusercontent.com/j62153612-arch/shittyrepostry/refs/heads/main/script9","Hubs","رابلاکس ایگور یو‌آی"},
+    {"No Delay Troll(Back)","https://raw.githubusercontent.com/j62153612-arch/shittyrepostry/refs/heads/main/script10","Hubs","نو دیلی ترول"},
+    {"Human Launcher","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/human","Hubs","هیومن لانچر"},
+    {"Animation Stealer","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/steal","Hubs","انیمیشن استیلر"},
+    {"Mouse Unlock(LeftAlt)","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/mouse","Hubs","آنلاک موس (الت)"},
+    {"Noclip Camera","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/scriptcamera","Hubs","نوکلیپ کمرا"},
+    {"Decal Finder","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/deca","Hubs","دیکال فایندر"},
+    {"Custom F3X GUI","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/custom","Hubs","کاستوم اف‌تری‌ایکس گوی"},
+    {"Vuln Scanner OP","https://raw.githubusercontent.com/j62153612-arch/shittyrepostry/refs/heads/main/script48","Hubs","ولن اسکنر او‌پی"},
+    {"Pro Click Panel V2 (Beta)","https://raw.githubusercontent.com/j62153612-arch/shittyrepostry/refs/heads/main/script50","Hubs","پرو کلیک پنل وی۲"},
+    {"Game Info Extractor","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script401","Hubs","گیم اینفو اکسترکتور"},
+    {"Desyncer","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script21","Hubs","دیسینسر"},
+    {"Spoofer Gui","https://raw.githubusercontent.com/j62153612-arch/shittyrepostry/refs/heads/main/script53","Hubs","اسپوفر گوی"},
+    {"X9D Map Converter Leak","https://raw.githubusercontent.com/j62153612-arch/shittyrepostry/refs/heads/main/script55","Hubs","ایکس۹دی مپ کانورتور"},
+    {"Asset Creator Finder","https://raw.githubusercontent.com/sepehrali1/Script1/refs/heads/main/script569","Hubs","اسِت کریتور فایندر"},
+    {"Nightmare Puncher","https://raw.githubusercontent.com/j62153612-arch/shittyrepostry/refs/heads/main/script56","Hubs","نایت‌مر پانچر"},
+    {"R15 Epic Dances","https://raw.githubusercontent.com/j62153612-arch/shittyrepostry/refs/heads/main/script59","Hubs","رقص‌های حماسی R15"},
+    {"Shadare (Shaders)","https://scriptblox.com/raw/Universal-Script-Universal-shaders-232290","Hubs","شدیر (شدیرها)"},
+    {"Anti Gameplay Pause","https://raw.githubusercontent.com/sepehrali1/Anti/refs/heads/main/Znti","Hubs","آنتی توقف گیم‌پلی"},
+    {"Anti Cringe","https://raw.githubusercontent.com/sepehrali1/Cringe/refs/heads/main/Anti%20cringe","Hubs","آنتی کرینج"},
+    {"Sskid F3X","https://raw.githubusercontent.com/sepehrali1/Sskidf3x/refs/heads/main/Ss","Hubs","اس‌کید اف‌تری‌ایکس"},
+    {"Owl Hub","https://raw.githubusercontent.com/CriShoux/OwlHub/master/OwlHub.txt","Admin","اول هاب"},
+    {"Hack Admin","https://gist.githubusercontent.com/OfficialCynatica/636bed3e9ba0088733feb986768f8015/raw","Admin","هک ادمین"},
+    {"F3X Backdoor","https://gist.githubusercontent.com/zibranIndonesia/36cd617e0f320cc86f070a9c6dc77036/raw/e81836fb347cc73be6cde23e60396d6f25850cf2/zibranF3X%2520Gui","Admin","اف‌تری‌ایکس بک‌دور"},
+    {"GtaV Admin (PC)","https://vt-now.github.io/VIOLENT/vt.lua","Admin","ادمین جی‌تی‌ای وی (پی‌سی)"},
+    {"Cooking (F3X)","https://raw.githubusercontent.com/sepehrali1/Ss/refs/heads/main/ew","Admin","کوکینگ (اف‌تری‌ایکس)"},
+    {"Admin Hack","https://gist.githubusercontent.com/OfficialCynatica/636bed3e9ba0088733feb986768f8015/raw","Admin","هک ادمین"},
+    {"Hack Sound (AC6)","https://rawscripts.net/raw/Universal-Script-FE-Ac6-Music-Vulnerability-25536","Troll","هک صدا (ای‌سی۶)"},
+    {"Bang","https://rawscripts.net/raw/Universal-Script-Pwnmaster99s-Universal-Stuffs-205984","Troll","بنگ"},
+    {"Fling All","https://raw.githubusercontent.com/K1LAS1K/Ultimate-Fling-GUI/main/flingscript.lua","Troll","فلینگ ال"},
+    {"Wall Hop","https://rawscripts.net/raw/Universal-Script-Wall-hop-99778","Troll","وال هاپ"},
+    {"Reanime","https://raw.githubusercontent.com/STEVE-916-create/Uhhhhhh/main/source/reanim.lua","Troll","ری‌انیم"},
+    {"Sword Kill All","https://rawscripts.net/raw/Universal-Script-GUI-Sword-Kill-all-V6-47125","Troll","کیل ال شمشیر"},
+    {"Super Ring","https://raw.githubusercontent.com/sepehrali1/Super-ring1/refs/heads/main/Super%20ring","Troll","سوپر رینگ"},
+    {"Product Faker","https://pastefy.app/yVlxzwk8/raw","Troll","پروداکت فیکر"},
+    {"AC6 Music","https://rawscripts.net/raw/Universal-Script-FE-Ac6-Music-Vulnerability-25536","Troll","موزیک ای‌سی۶"},
+    {"Lalol Hub","https://rawscripts.net/raw/Universal-Script-LALOL-Hub-Backdoor-Scanner-Without-the-Hint-52003","Backdoor","لول هاب"},
+    {"Sskid Backdoor","https://raw.githubusercontent.com/sepehrali1/Sskid/refs/heads/main/Sskidbackdoor","Backdoor","اس‌کید بک‌دور"},
+    {"Vuln Scan","https://rawscripts.net/raw/Universal-Script-TimurSide-backdoor-224728","Backdoor","ولن اسکن"},
+    {"Epic Backdoor","https://rawscripts.net/raw/Universal-Script-Epic-Backdoor-SS-Executor-227858","Backdoor","اپیک بک‌دور"},
+    {"Pipazz Backdoor","https://rawscripts.net/raw/Universal-Script-Fi-pipazz-new-106126","Backdoor","پیپاز بک‌دور"},
+    {"Backdoor Happy","https://rawscripts.net/raw/Universal-Script-Fi-pipazz-new-106126","Backdoor","بک‌دور هپی"},
+    {"Hydroxide","https://raw.githubusercontent.com/Upbolt/Hydroxide/master/init.lua","Misc","های‌دروکساید"},
+    {"99 Nights","https://rawscripts.net/raw/99-Nights-in-the-Forest-Foxname-Hub-Made-By-EchoBuddyYTT-110418","Misc","۹۹ شب"},
+    {"Brookhaven","https://raw.githubusercontent.com/nxvap/Hexagon/refs/heads/main/brookhaven","Misc","بروک‌هاون"},
+    {"UBG (VPN)","https://eltonshub-loader.netlify.app/UBG1.lua","Misc","یو‌بی‌جی (وی‌پی‌ان)"},
+    {"SCP 096","https://rawscripts.net/raw/Universal-Script-SCP-096-GUI-UNIVERSIAL-41936","Misc","اس‌سی‌پی ۰۹۶"},
+    {"Aimbot","https://raw.githubusercontent.com/lol-pixel-max/Lol-aimbot-esp-script/refs/heads/main/%60src/aimbot.lua%60","Misc","ایم‌بات"},
+    {"Gamepass Faker","https://raw.githubusercontent.com/sepehrali1/Pass/refs/heads/main/Gamepass","Misc","گیم‌پس فیکر"},
+    {"Anime Girl F3X V2","https://raw.githubusercontent.com/sepehrali1/AG1/refs/heads/main/f3x_anime_girl_v2.lua","Misc","انیمه گرل اف‌تری‌ایکس وی۲"},
+    {"Anime Girl F3X V3","https://raw.githubusercontent.com/sepehrali1/AG1/refs/heads/main/f3x_anime_girl_v3_realistic.lua","Misc","انیمه گرل اف‌تری‌ایکس وی۳"},
+    {"Btools Car","https://raw.githubusercontent.com/sepehrali1/F3X-CAR/refs/heads/main/CAR","Misc","بی‌تولز کار"},
+    {"Vector","https://nullhub.xyz/scripts/vector.lua","Misc","وکتور"},
+    {"UBGSS","https://raw.githubusercontent.com/sepehrali1/ultimate/refs/heads/main/ULTMATE.lua","Misc","یو‌بی‌جی‌اس‌اس"},
+    {"F3X Gojo Morph","https://scriptblox.com/raw/Universal-Script-F3X-Gojo-Morph-By-Me-237625","Misc","اف‌تری‌ایکس گوجو مورف"},
+    {"F3X Type Builder","https://scriptblox.com/raw/F3X-Building-Tools-f3x-text-type-builder-1","Misc","اف‌تری‌ایکس تایپ بیلدر"},
+    {"F3X Spooky","https://scriptblox.com/raw/Universal-Script-fencing-g00byd0lan-converted-to-f3x-235487","Misc","اف‌تری‌ایکس اسپوکی"},
+    {"Draw Me Bot","https://raw.githubusercontent.com/sepehrali1/draw/refs/heads/main/draw%20me","Misc","درو می بات"},
+    {"Server Crasher","https://raw.githubusercontent.com/sepehrali1/server-crasher/refs/heads/main/SsCrasher","Misc","کرش سرور"},
+    {"Brookhaven RP 1","https://raw.githubusercontent.com/nxvap/Hexagon/refs/heads/main/brookhaven","Misc","بروک‌هاون RP ۱"},
+    {"Brookhaven RP 2","https://raw.githubusercontent.com/as6cd0/SP_Hub/refs/heads/main/Brookhaven","Misc","بروک‌هاون RP ۲"},
+    {"Rivals","https://raw.githubusercontent.com/Dark46394/Rivels-Darklord/main/DARKLORD.lua","Misc","ریوالت"},
+    {"Owner Tool","https://raw.githubusercontent.com/PetewareServices/Developer-Toolbox/refs/heads/main/main.lua","Admin","ابزار مالک"},
+    {"Cobalt","https://tomatotxt.github.io/-/cobalt","Misc","کبالت"},
+    {"Juje Tower Crash","https://raw.githubusercontent.com/sepehrali1/jujetower/refs/heads/main/jujeh","Misc","جوجه تاور کرش"},
+  }
+
+  print("[SSKID] hubs loaded: " .. #HUB_SCRIPTS)
+
+  local v3 = {
+    { name = "Track 4 - Phantom", id = "110398343528156" },
+    { name = "Track 6 - Cyber", id = "118805409294714" },
+    { name = "Track 7 - Void", id = "83707813531588" },
+  }
+
+  local v4 = {
+    blood = Color3.fromRGB(190, 20, 30),
+    blood2 = Color3.fromRGB(255, 60, 60),
+    ink = Color3.fromRGB(10, 10, 12),
+    surface = Color3.fromRGB(18, 16, 18),
+    text = Color3.fromRGB(235, 230, 230),
+    subtext = Color3.fromRGB(165, 150, 150),
+    white = Color3.fromRGB(255, 255, 255),
+    dim = Color3.fromRGB(120, 105, 105),
+    surface2 = Color3.fromRGB(24, 20, 22),
+    surface3 = Color3.fromRGB(14, 12, 13),
+  }
+
+  local back = Enum.EasingStyle.Back
+  local quint = Enum.EasingStyle.Quint
+
+  local function f1(parent, p1, p2, p3)
+    local uiStroke = Instance.new("UIStroke")
+    uiStroke.Color = p1 or v4.blood
+    uiStroke.Thickness = p2 or 1
+    uiStroke.Transparency = p3 or 0.5
+    uiStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    uiStroke.Parent = parent
+    return uiStroke
+  end
+
+  local function f2(p4)
+    return p4.UserInputType == Enum.UserInputType.MouseMovement or p4.UserInputType == Enum.UserInputType.Touch
+  end
+
+  local v5 = {
+    destroyed = false, connections = {}, activeTweens = {},
+    dragStart = nil, startPos = nil, isDragging = false, activeDragInput = nil,
+    isMinimized = false, savedW = 0, savedH = 0, panelW = 0, panelH = 0,
+    currentUIScale = 1, musicOn = false, musicVolume = 0.45, currentTrack = 1,
+    musicRequestId = 0, currentCat = "All", currentPage = nil, refreshQueued = false,
+    seekInput = nil, volInput = nil, blurTween = nil, blurEnabled = true,
+    closing = false, ready = false, langChosen = false,
+  }
+
+  local function f3(p5, p6)
+    if v5.destroyed or not p5 then return nil end
+    local v6, v7 = pcall(function() return p5:Connect(p6) end)
+    if v6 and v7 then
+      table.insert(v5.connections, v7)
+      return v7
+    end
+    return nil
+  end
+
+  local function f4(p7, p8, p9, p10) end
+
+  local function f5(p11, p12, p13, p14)
+    if v5.activeTweens[p11] then
+      pcall(function() v5.activeTweens[p11]:Cancel() end)
+      v5.activeTweens[p11] = nil
+    end
+    local create = tweenService:Create(p12, p13, p14)
+    v5.activeTweens[p11] = create
+    create:Play()
+    create.Completed:Connect(function()
+      if v5.activeTweens[p11] == create then v5.activeTweens[p11] = nil end
+    end)
+    return create
+  end
+
+  local function f6(p15, p16, p17)
+    local create2 = tweenService:Create(p15, p16, p17)
+    create2:Play()
+    return create2
+  end
+
+  local function f7(parent2, p18)
+    local uiCorner = Instance.new("UICorner")
+    uiCorner.CornerRadius = UDim.new(0, p18 or 8)
+    uiCorner.Parent = parent2
+    return uiCorner
+  end
+
+  local function f8(parent3, color, p19, p20)
+    local uiGradient = Instance.new("UIGradient")
+    uiGradient.Color = color
+    uiGradient.Rotation = p19 or 0
+    if p20 then uiGradient.Transparency = p20 end
+    uiGradient.Parent = parent3
+    return uiGradient
+  end
+
+  local function f9(p21)
+    return p21.UserInputType == Enum.UserInputType.MouseButton1 or p21.UserInputType == Enum.UserInputType.Touch
+  end
+
+  local function f10()
+    local currentCamera = workspace.CurrentCamera
+    if not currentCamera then return Vector2.new(1920, 1080) end
+    return currentCamera.ViewportSize
+  end
+
+  local function f11()
+    local v8 = f10()
+    local v9, v10
+    if v8.X < 500 then
+      v9 = math.max(200, math.min(v8.X - 16, 340))
+      v10 = math.max(160, math.min(v8.Y - 100, v8.Y * 0.82))
+    elseif v8.X < 800 then
+      v9 = math.max(260, math.min(v8.X * 0.9, 400))
+      v10 = math.max(200, math.min(v8.Y * 0.8, 480))
+    elseif v8.X < 1200 then
+      v9 = math.max(300, math.min(v8.X * 0.58, 480))
+      v10 = math.max(240, math.min(v8.Y * 0.75, 460))
+    else
+      v9 = math.max(320, math.min(v8.X * 0.46, 560))
+      v10 = math.max(260, math.min(v8.Y * 0.75, 500))
+    end
+    return math.min(v9, v8.X - 8), (math.min(v10, v8.Y - 8))
+  end
+
+  local function f12()
+    local v11 = f10()
+    if v11.X < 500 then return 0.82 end
+    if v11.X < 800 then return 0.92 end
+    return 1
+  end
+
+  local panelW, panelH = f11()
+  v5.panelW = panelW
+  v5.panelH = panelH
+  v5.currentUIScale = f12()
+  v5.savedW = v5.panelW
+  v5.savedH = v5.panelH
+
+  local movementState = { flyActive = false, flyConn = nil, flyBodyVel = nil, noclipActive = false, noclipConn = nil }
+
+  local function toggleFly()
+    movementState.flyActive = not movementState.flyActive
+    local char = localPlayer.Character
+    if not char then return movementState.flyActive end
+    local root = char:FindFirstChild("HumanoidRootPart")
+    if not root then return movementState.flyActive end
+    if movementState.flyActive then
+      movementState.flyBodyVel = Instance.new("BodyVelocity")
+      movementState.flyBodyVel.MaxForce = Vector3.new(1e5, 1e5, 1e5)
+      movementState.flyBodyVel.Velocity = Vector3.new(0, 0, 0)
+      movementState.flyBodyVel.Parent = root
+      movementState.flyConn = runService.RenderStepped:Connect(function()
+        local cam = workspace.CurrentCamera
+        if not cam or not root.Parent then return end
+        local move = userInputService:GetMoveVector()
+        local dir = cam.CFrame:VectorToWorldSpace(move)
+        if movementState.flyBodyVel then movementState.flyBodyVel.Velocity = dir * 100 end
+      end)
+    else
+      if movementState.flyConn then movementState.flyConn:Disconnect() movementState.flyConn = nil end
+      if movementState.flyBodyVel then movementState.flyBodyVel:Destroy() movementState.flyBodyVel = nil end
+    end
+    return movementState.flyActive
+  end
+
+  local function toggleNoclip()
+    movementState.noclipActive = not movementState.noclipActive
+    if movementState.noclipConn then movementState.noclipConn:Disconnect() movementState.noclipConn = nil end
+    if not movementState.noclipActive then
+      local char = localPlayer.Character
+      if char then
+        for _, part in ipairs(char:GetDescendants()) do
+          if part:IsA("BasePart") then part.CanCollide = true end
+        end
+      end
+      return false
+    end
+    movementState.noclipConn = runService.Heartbeat:Connect(function()
+      local char = localPlayer.Character
+      if char then
+        for _, part in ipairs(char:GetDescendants()) do
+          if part:IsA("BasePart") then part.CanCollide = false end
+        end
+      end
+    end)
+    return true
+  end
+
+  local function setSpeed(value)
+    local char = localPlayer.Character
+    if char and char:FindFirstChild("Humanoid") then char.Humanoid.WalkSpeed = value end
+  end
+
+  local function setJump(value)
+    local char = localPlayer.Character
+    if char and char:FindFirstChild("Humanoid") then
+      char.Humanoid.JumpPower = value
+      char.Humanoid.UseJumpPower = true
+    end
+  end
+
+  -- TAG SYSTEM
+  local TAG_PREFIX = "S"
+  local TAG_SUFFIX = "T"
+  local tagTextValue = "Sskid team"
+  local tagEnabled = true
+
+  local function createTagGui(player)
+    if not player or not player.Character then return end
+    local head = player.Character:FindFirstChild("Head")
+    if not head then return end
+    local existing = head:FindFirstChild("SskidTeamTag")
+    if existing then existing:Destroy() end
+    local billboard = Instance.new("BillboardGui")
+    billboard.Name = "SskidTeamTag"
+    billboard.Size = UDim2.new(0, 200, 0, 40)
+    billboard.StudsOffset = Vector3.new(0, 2.5, 0)
+    billboard.Adornee = head
+    billboard.AlwaysOnTop = true
+    billboard.Parent = head
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(1, 0, 1, 0)
+    label.BackgroundTransparency = 1
+    label.Text = tagTextValue
+    label.TextColor3 = Color3.fromRGB(255, 60, 60)
+    label.TextStrokeTransparency = 0.3
+    label.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+    label.Font = Enum.Font.Code
+    label.TextSize = 18
+    label.Parent = billboard
+  end
+
+  local function getAc6Remote()
+    for _, obj in ipairs(game:GetDescendants()) do
+      if obj:IsA("RemoteEvent") and obj.Name == "AC6_FE_Sounds" then return obj end
+    end
+    return nil
+  end
+
+  local function broadcastTag()
+    if not tagEnabled then return end
+    local payload = TAG_PREFIX .. tostring(localPlayer.UserId) .. TAG_SUFFIX
+    pcall(function()
+      local tcs = game:GetService("TextChatService")
+      if tcs.ChatVersion == Enum.ChatVersion.TextChatService then
+        for _, ch in ipairs(tcs:GetChildren()) do
+          if ch:IsA("TextChannel") then
+            pcall(function() ch:SendAsync(payload) end)
+            break
+          end
+        end
+      else
+        local legacy = replicatedStorage:FindFirstChild("DefaultChatSystemChatEvents")
+        local say = legacy and legacy:FindFirstChild("SayMessageRequest")
+        if say then say:FireServer(payload, "All") end
+      end
+    end)
+    local ac6 = getAc6Remote()
+    if ac6 then
+      pcall(function()
+        ac6:FireServer("newSound", payload, workspace, "rbxassetid://9125402735", 0, 0, false)
+      end)
+    end
+  end
+
+  local function startTagListener()
+    local function handleTagText(text)
+      if type(text) ~= "string" then return end
+      local match = string.match(text, "^S(%d+)T$")
+      if not match then return end
+      local id = tonumber(match)
+      if not id then return end
+      local p = players:GetPlayerByUserId(id)
+      if p and p ~= localPlayer then createTagGui(p) end
+    end
+    pcall(function()
+      local tcs = game:GetService("TextChatService")
+      if tcs.ChatVersion == Enum.ChatVersion.TextChatService then
+        tcs.MessageReceived:Connect(function(message)
+          if message.Text then handleTagText(message.Text) end
+        end)
+      else
+        local legacy = replicatedStorage:FindFirstChild("DefaultChatSystemChatEvents")
+        local onMsg = legacy and legacy:FindFirstChild("OnMessageFromServer")
+        if onMsg then
+          onMsg.OnClientEvent:Connect(function(data)
+            if type(data) == "table" and type(data.Message) == "string" then
+              handleTagText(data.Message)
+            end
+          end)
+        end
+      end
+    end)
+    local function checkSound(obj)
+      if obj:IsA("Sound") then handleTagText(obj.Name) end
+    end
+    workspace.DescendantAdded:Connect(checkSound)
+    game.DescendantAdded:Connect(checkSound)
+  end
+
+  localPlayer.CharacterAdded:Connect(function()
+    task.wait(0.5)
+    createTagGui(localPlayer)
+    if tagEnabled then broadcastTag() end
+  end)
+
+  print("[SSKID] tags + movement ok")
+
+  -- BLUR
+  local sskidBlur3 = Instance.new("BlurEffect")
+  sskidBlur3.Name = "SskidBlur"
+  sskidBlur3.Size = 0
+  sskidBlur3.Parent = lighting
+
+  local function f16(p27)
+    if v5.blurTween then pcall(function() v5.blurTween:Cancel() end) end
+    v5.blurTween = tweenService:Create(sskidBlur3, TweenInfo.new(0.4), {
+      Size = p27 and (userInputService.TouchEnabled and not userInputService.MouseEnabled and 7 or 16) or 0,
+    })
+    v5.blurTween:Play()
+  end
+
+  local sskidReborn2 = Instance.new("ScreenGui")
+  sskidReborn2.Name = "SskidReborn"
+  sskidReborn2.ResetOnSpawn = false
+  sskidReborn2.IgnoreGuiInset = true
+  sskidReborn2.DisplayOrder = 999999
+  sskidReborn2.Parent = playerGui
+
+  local langOverlay = Instance.new("Frame")
+  langOverlay.Name = "SskidLangPicker"
+  langOverlay.Size = UDim2.new(1, 0, 1, 0)
+  langOverlay.BackgroundColor3 = v4.ink
+  langOverlay.BackgroundTransparency = 0.05
+  langOverlay.BorderSizePixel = 0
+  langOverlay.ZIndex = 500
+  langOverlay.Parent = sskidReborn2
+
+  local langCard = Instance.new("Frame")
+  langCard.AnchorPoint = Vector2.new(0.5, 0.5)
+  langCard.Position = UDim2.new(0.5, 0, 0.5, 0)
+  langCard.Size = UDim2.new(0, 380, 0, 240)
+  langCard.BackgroundColor3 = v4.surface
+  langCard.BackgroundTransparency = 0.04
+  langCard.BorderSizePixel = 0
+  langCard.ZIndex = 501
+  langCard.Parent = langOverlay
+  f7(langCard, 14)
+  f1(langCard, v4.blood2, 2, 0.2)
+
+  local langTitle = Instance.new("TextLabel")
+  langTitle.BackgroundTransparency = 1
+  langTitle.Position = UDim2.new(0, 16, 0, 18)
+  langTitle.Size = UDim2.new(1, -32, 0, 28)
+  langTitle.Font = Enum.Font.Code
+  langTitle.TextSize = 18
+  langTitle.TextColor3 = v4.text
+  langTitle.Text = "Choose your language"
+  langTitle.ZIndex = 502
+  langTitle.Parent = langCard
+
+  local langSub = Instance.new("TextLabel")
+  langSub.BackgroundTransparency = 1
+  langSub.Position = UDim2.new(0, 16, 0, 46)
+  langSub.Size = UDim2.new(1, -32, 0, 20)
+  langSub.Font = Enum.Font.Code
+  langSub.TextSize = 11
+  langSub.TextColor3 = v4.subtext
+  langSub.TextXAlignment = Enum.TextXAlignment.Left
+  langSub.Text = "Pick the language for the panel"
+  langSub.ZIndex = 502
+  langSub.Parent = langCard
+
+  local function makeLangButton(label, code, posY)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1, -32, 0, 56)
+    btn.Position = UDim2.new(0, 16, 0, posY)
+    btn.BackgroundColor3 = v4.blood
+    btn.BackgroundTransparency = 0.25
+    btn.Text = label
+    btn.Font = Enum.Font.Code
+    btn.TextSize = 18
+    btn.TextColor3 = v4.white
+    btn.AutoButtonColor = false
+    btn.ZIndex = 502
+    btn.Parent = langCard
+    f7(btn, 8)
+    f1(btn, v4.blood, 1, 0.4)
+    f3(btn.MouseEnter, function() f6(btn, TweenInfo.new(0.15, quint, Enum.EasingDirection.Out), { BackgroundTransparency = 0.1 }) end)
+    f3(btn.MouseLeave, function() f6(btn, TweenInfo.new(0.15, quint, Enum.EasingDirection.Out), { BackgroundTransparency = 0.25 }) end)
+    return btn
+  end
+
+  local enBtn = makeLangButton("English", "en", 80)
+  local faBtn = makeLangButton("فارسی", "fa", 148)
+
+  local function chooseLang(code)
+    LANG = code
+    v5.langChosen = true
+    local fade = TweenInfo.new(0.3, quint, Enum.EasingDirection.Out)
+    tweenService:Create(langOverlay, fade, { BackgroundTransparency = 1 }):Play()
+    tweenService:Create(langCard, fade, { BackgroundTransparency = 1 }):Play()
+    tweenService:Create(langTitle, fade, { TextTransparency = 1 }):Play()
+    tweenService:Create(langSub, fade, { TextTransparency = 1 }):Play()
+    tweenService:Create(enBtn, fade, { BackgroundTransparency = 1, TextTransparency = 1 }):Play()
+    tweenService:Create(faBtn, fade, { BackgroundTransparency = 1, TextTransparency = 1 }):Play()
+    task.delay(0.35, function()
+      if langOverlay and langOverlay.Parent then langOverlay:Destroy() end
+      if v5.afterLangPick then v5.afterLangPick() end
+    end)
+  end
+
+  f3(enBtn.MouseButton1Click, function() chooseLang("en") end)
+  f3(faBtn.MouseButton1Click, function() chooseLang("fa") end)
+
+  local frame = Instance.new("Frame")
+  frame.Size = UDim2.new(1, 0, 1, 0)
+  frame.BackgroundTransparency = 1
+  frame.Visible = false
+  frame.ZIndex = 1
+  frame.Parent = sskidReborn2
+
+  local frame2 = Instance.new("Frame")
+  frame2.Size = UDim2.new(1.4, 0, 0.6, 0)
+  frame2.AnchorPoint = Vector2.new(0.5, 1)
+  frame2.Position = UDim2.new(0.5, 0, 1.1, 0)
+  frame2.BackgroundColor3 = v4.blood
+  frame2.BackgroundTransparency = 0.9
+  frame2.BorderSizePixel = 0
+  frame2.ZIndex = 1
+  frame2.Parent = frame
+  f7(frame2, 400)
+
+  local frame3 = Instance.new("Frame")
+  frame3.Size = UDim2.new(1, 0, 1, 0)
+  frame3.BackgroundColor3 = v4.ink
+  frame3.BackgroundTransparency = 0.04
+  frame3.BorderSizePixel = 0
+  frame3.ZIndex = 100
+  frame3.Parent = sskidReborn2
+
+  local frame4 = Instance.new("Frame")
+  frame4.Size = UDim2.new(0, 320, 0, 320)
+  frame4.AnchorPoint = Vector2.new(0.5, 0.5)
+  frame4.Position = UDim2.new(0.5, 0, 0.5, -30)
+  frame4.BackgroundColor3 = v4.blood
+  frame4.BackgroundTransparency = 0.82
+  frame4.BorderSizePixel = 0
+  frame4.ZIndex = 100
+  frame4.Parent = frame3
+  f7(frame4, 160)
+
+  local frame5 = Instance.new("Frame")
+  frame5.AnchorPoint = Vector2.new(0.5, 0.5)
+  frame5.Position = UDim2.new(0.5, 0, 0.5, -30)
+  frame5.Size = UDim2.new(0, 184, 0, 184)
+  frame5.BackgroundTransparency = 1
+  frame5.ZIndex = 101
+  frame5.Parent = frame3
+  f7(frame5, 92)
+  local v21 = f1(frame5, v4.blood2, 2.5, 0.25)
+
+  local imageLabel = Instance.new("ImageLabel")
+  imageLabel.Size = UDim2.new(0, 160, 0, 160)
+  imageLabel.AnchorPoint = Vector2.new(0.5, 0.5)
+  imageLabel.Position = UDim2.new(0.5, 0, 0.5, -30)
+  imageLabel.BackgroundTransparency = 1
+  imageLabel.Image = "rbxassetid://72416355959270"
+  imageLabel.ZIndex = 102
+  imageLabel.Parent = frame3
+  f7(imageLabel, 80)
+
+  local textLabel = Instance.new("TextLabel")
+  textLabel.BackgroundTransparency = 1
+  textLabel.Size = UDim2.new(0, 460, 0, 28)
+  textLabel.AnchorPoint = Vector2.new(0.5, 0)
+  textLabel.Position = UDim2.new(0.5, 0, 0.5, 90)
+  textLabel.Text = "SSKID"
+  textLabel.Font = Enum.Font.Code
+  textLabel.TextSize = 26
+  textLabel.TextColor3 = v4.text
+  textLabel.ZIndex = 102
+  textLabel.Parent = frame3
+
+  local textLabel2 = Instance.new("TextLabel")
+  textLabel2.BackgroundTransparency = 1
+  textLabel2.Size = UDim2.new(0, 460, 0, 16)
+  textLabel2.AnchorPoint = Vector2.new(0.5, 0)
+  textLabel2.Position = UDim2.new(0.5, 0, 0.5, 120)
+  textLabel2.Text = "panel v13.3 + " .. #HUB_SCRIPTS .. " hubs"
+  textLabel2.Font = Enum.Font.Code
+  textLabel2.TextSize = 11
+  textLabel2.TextColor3 = v4.blood2
+  textLabel2.ZIndex = 102
+  textLabel2.Parent = frame3
+
+  local welcomeOverlay = Instance.new("Frame")
+  welcomeOverlay.Name = "SskidWelcomeAnnouncement"
+  welcomeOverlay.Size = UDim2.new(1, 0, 1, 0)
+  welcomeOverlay.BackgroundColor3 = v4.ink
+  welcomeOverlay.BackgroundTransparency = 0.18
+  welcomeOverlay.BorderSizePixel = 0
+  welcomeOverlay.ZIndex = 150
+  welcomeOverlay.Parent = sskidReborn2
+  welcomeOverlay.Visible = false
+
+  local welcomeCard = Instance.new("Frame")
+  welcomeCard.AnchorPoint = Vector2.new(0.5, 0.5)
+  welcomeCard.Position = UDim2.new(0.5, 0, 0.5, 0)
+  welcomeCard.Size = UDim2.new(0.86, 0, 0, 210)
+  welcomeCard.BackgroundColor3 = v4.surface
+  welcomeCard.BackgroundTransparency = 0.04
+  welcomeCard.BorderSizePixel = 0
+  welcomeCard.ZIndex = 151
+  welcomeCard.Parent = welcomeOverlay
+  f7(welcomeCard, 12)
+  f1(welcomeCard, v4.blood2, 2, 0.15)
+
+  local welcomeText = Instance.new("TextLabel")
+  welcomeText.BackgroundTransparency = 1
+  welcomeText.Position = UDim2.new(0, 18, 0, 14)
+  welcomeText.Size = UDim2.new(1, -36, 1, -28)
+  welcomeText.Font = Enum.Font.Code
+  welcomeText.TextSize = 16
+  welcomeText.TextColor3 = v4.text
+  welcomeText.TextWrapped = true
+  welcomeText.TextXAlignment = Enum.TextXAlignment.Center
+  welcomeText.TextYAlignment = Enum.TextYAlignment.Center
+  welcomeText.ZIndex = 152
+  welcomeText.Parent = welcomeCard
+
+  local function showWelcome()
+    welcomeText.Text = T("welcome", #HUB_SCRIPTS)
+    welcomeOverlay.Visible = true
+    welcomeOverlay.BackgroundTransparency = 0.18
+    welcomeCard.BackgroundTransparency = 0.04
+    welcomeText.TextTransparency = 0
+    task.delay(2.2, function()
+      if welcomeOverlay and welcomeOverlay.Parent then
+        local fadeInfo = TweenInfo.new(0.22, quint, Enum.EasingDirection.Out)
+        pcall(function()
+          tweenService:Create(welcomeOverlay, fadeInfo, { BackgroundTransparency = 1 }):Play()
+          tweenService:Create(welcomeCard, fadeInfo, { BackgroundTransparency = 1 }):Play()
+          tweenService:Create(welcomeText, fadeInfo, { TextTransparency = 1 }):Play()
+        end)
+        task.delay(0.25, function()
+          if welcomeOverlay and welcomeOverlay.Parent then welcomeOverlay.Visible = false end
+        end)
+      end
+    end)
+  end
+
+  f3(runService.Heartbeat, function(p28)
+    if v5.destroyed then return end
+    if not frame3.Parent then return end
+    imageLabel.Rotation = (imageLabel.Rotation + 68 * p28) % 360
+    frame5.Rotation = (frame5.Rotation - 38 * p28) % 360
+    if frame4.Parent then
+      frame4.BackgroundTransparency = 0.78 + (math.sin(tick() * 2.4) * 0.045)
+    end
+    if v21 and v21.Parent then
+      v21.Transparency = 0.2 + ((math.sin(tick() * 2.8) + 1) * 0.08)
+    end
+  end)
+
+  local main = Instance.new("Frame")
+  main.Name = "Main"
+  main.AnchorPoint = Vector2.new(0.5, 0.5)
+  main.Position = UDim2.new(0.5, 0, 0.5, 20)
+  main.Size = UDim2.new(0, v5.panelW, 0, v5.panelH)
+  main.BackgroundColor3 = v4.surface
+  main.BackgroundTransparency = 0.1
+  main.BorderSizePixel = 0
+  main.Visible = false
+  main.ClipsDescendants = true
+  main.ZIndex = 10
+  main.Parent = sskidReborn2
+  f7(main, 10)
+  local mainStroke = f1(main, v4.blood, 1, 0.45)
+  f8(main, ColorSequence.new({
+    ColorSequenceKeypoint.new(0, v4.surface2),
+    ColorSequenceKeypoint.new(1, v4.surface3),
+  }), 90)
+
+  local uiScale = Instance.new("UIScale")
+  uiScale.Scale = v5.currentUIScale
+  uiScale.Parent = main
+
+  local frame6 = Instance.new("Frame")
+  frame6.Size = UDim2.new(1, 0, 0, 40)
+  frame6.BackgroundTransparency = 1
+  frame6.ZIndex = 12
+  frame6.Parent = main
+
+  local textButton = Instance.new("TextButton")
+  textButton.Size = UDim2.new(1, -140, 1, 0)
+  textButton.BackgroundTransparency = 1
+  textButton.Text = ""
+  textButton.AutoButtonColor = false
+  textButton.ZIndex = 12
+  textButton.Parent = frame6
+
+  local imageLabel2 = Instance.new("ImageLabel")
+  imageLabel2.Size = UDim2.new(0, 22, 0, 22)
+  imageLabel2.Position = UDim2.new(0, 12, 0.5, -11)
+  imageLabel2.BackgroundTransparency = 1
+  imageLabel2.Image = "rbxassetid://72416355959270"
+  imageLabel2.ZIndex = 13
+  imageLabel2.Parent = frame6
+  f7(imageLabel2, 11)
+
+  local textLabel3 = Instance.new("TextLabel")
+  textLabel3.BackgroundTransparency = 1
+  textLabel3.Size = UDim2.new(1, -250, 1, 0)
+  textLabel3.Position = UDim2.new(0, 42, 0, 0)
+  textLabel3.Text = "Sskid Panel"
+  textLabel3.Font = Enum.Font.Code
+  textLabel3.TextSize = 13
+  textLabel3.TextColor3 = v4.text
+  textLabel3.TextXAlignment = Enum.TextXAlignment.Left
+  textLabel3.ZIndex = 13
+  textLabel3.Parent = frame6
+
+  local function f17(text, p29, p30)
+    local textButton2 = Instance.new("TextButton")
+    textButton2.Size = UDim2.new(0, 44, 1, 0)
+    textButton2.Position = UDim2.new(1, p29, 0, 0)
+    textButton2.BackgroundColor3 = p30 and v4.blood2 or v4.white
+    textButton2.BackgroundTransparency = 1
+    textButton2.Text = text
+    textButton2.Font = Enum.Font.Code
+    textButton2.TextSize = 13
+    textButton2.TextColor3 = p30 and v4.text or v4.subtext
+    textButton2.AutoButtonColor = false
+    textButton2.ZIndex = 14
+    textButton2.Parent = frame6
+    f3(textButton2.MouseEnter, function() f6(textButton2, TweenInfo.new(0.1), { BackgroundTransparency = p30 and 0.3 or 0.85 }) end)
+    f3(textButton2.MouseLeave, function() f6(textButton2, TweenInfo.new(0.1), { BackgroundTransparency = 1 }) end)
+    return textButton2
+  end
+
+  local v23 = f17("X", -44, true)
+  local minimizeButton = f17("-", -88, false)
+
+  local frame7 = Instance.new("Frame")
+  frame7.Size = UDim2.new(0, 58, 1, -40)
+  frame7.Position = UDim2.new(0, 0, 0, 40)
+  frame7.BackgroundColor3 = v4.ink
+  frame7.BackgroundTransparency = 0.35
+  frame7.ZIndex = 12
+  frame7.Parent = main
+
+  local frame8 = Instance.new("Frame")
+  frame8.Size = UDim2.new(0, 3, 0, 32)
+  frame8.Position = UDim2.new(0, 0, 0, 8)
+  frame8.BackgroundColor3 = v4.blood2
+  frame8.BorderSizePixel = 0
+  frame8.ZIndex = 13
+  frame8.Parent = frame7
+
+  local function f18(text2, p31)
+    local textButton3 = Instance.new("TextButton")
+    textButton3.Size = UDim2.new(0, 40, 0, 40)
+    textButton3.Position = UDim2.new(0.5, -20, 0, p31)
+    textButton3.BackgroundColor3 = v4.blood
+    textButton3.BackgroundTransparency = 1
+    textButton3.Text = text2
+    textButton3.Font = Enum.Font.Code
+    textButton3.TextSize = 17
+    textButton3.TextColor3 = v4.subtext
+    textButton3.AutoButtonColor = false
+    textButton3.ZIndex = 13
+    textButton3.Parent = frame7
+    f7(textButton3, 6)
+    f3(textButton3.MouseEnter, function() f6(textButton3, TweenInfo.new(0.15), { BackgroundTransparency = 0.82 }) end)
+    f3(textButton3.MouseLeave, function() f6(textButton3, TweenInfo.new(0.15), { BackgroundTransparency = 1 }) end)
+    return textButton3
+  end
+
+  local v24 = f18("</>", 8)
+  local v25 = f18("M", 54)
+  local v26 = f18("(i)", 100)
+  local v27 = f18("[#]", 146)
+  local v28_ai = f18("AI", 192)
+
+  local frame9 = Instance.new("Frame")
+  frame9.Size = UDim2.new(1, -58, 1, -40)
+  frame9.Position = UDim2.new(0, 58, 0, 40)
+  frame9.BackgroundTransparency = 1
+  frame9.ClipsDescendants = true
+  frame9.ZIndex = 12
+  frame9.Parent = main
+
+  local frame10 = Instance.new("Frame")
+  frame10.Size = UDim2.new(1, 0, 1, 0)
+  frame10.BackgroundTransparency = 1
+  frame10.ZIndex = 12
+  frame10.Parent = frame9
+
+  local frame11 = Instance.new("Frame")
+  frame11.Size = UDim2.new(1, -24, 0, 70)
+  frame11.Position = UDim2.new(0, 12, 0, 10)
+  frame11.BackgroundTransparency = 1
+  frame11.ZIndex = 12
+  frame11.Parent = frame10
+
+  local frame12 = Instance.new("Frame")
+  frame12.Size = UDim2.new(1, 0, 0, 32)
+  frame12.BackgroundColor3 = v4.ink
+  frame12.BackgroundTransparency = 0.3
+  frame12.ZIndex = 12
+  frame12.Parent = frame11
+  f7(frame12, 6)
+  f1(frame12, v4.blood, 1, 0.6)
+
+  local textLabel4 = Instance.new("TextLabel")
+  textLabel4.Size = UDim2.new(0, 26, 1, 0)
+  textLabel4.Position = UDim2.new(0, 6, 0, 0)
+  textLabel4.BackgroundTransparency = 1
+  textLabel4.Text = "S"
+  textLabel4.Font = Enum.Font.Code
+  textLabel4.TextSize = 15
+  textLabel4.TextColor3 = v4.blood2
+  textLabel4.ZIndex = 13
+  textLabel4.Parent = frame12
+
+  local textBox = Instance.new("TextBox")
+  textBox.Size = UDim2.new(1, -36, 1, 0)
+  textBox.Position = UDim2.new(0, 30, 0, 0)
+  textBox.BackgroundTransparency = 1
+  textBox.Text = ""
+  textBox.PlaceholderText = "Search..."
+  textBox.PlaceholderColor3 = Color3.fromRGB(110, 100, 100)
+  textBox.TextColor3 = v4.text
+  textBox.Font = Enum.Font.Code
+  textBox.TextSize = 12
+  textBox.TextXAlignment = Enum.TextXAlignment.Left
+  textBox.ClearTextOnFocus = false
+  textBox.ZIndex = 13
+  textBox.Parent = frame12
+
+  local scrollingFrame = Instance.new("ScrollingFrame")
+  scrollingFrame.Size = UDim2.new(1, 0, 0, 26)
+  scrollingFrame.Position = UDim2.new(0, 0, 0, 40)
+  scrollingFrame.BackgroundTransparency = 1
+  scrollingFrame.BorderSizePixel = 0
+  scrollingFrame.ScrollBarThickness = 0
+  scrollingFrame.ScrollingDirection = Enum.ScrollingDirection.X
+  scrollingFrame.AutomaticCanvasSize = Enum.AutomaticSize.X
+  scrollingFrame.ZIndex = 12
+  scrollingFrame.Parent = frame11
+
+  local new_layout = Instance.new("UIListLayout")
+  new_layout.FillDirection = Enum.FillDirection.Horizontal
+  new_layout.Padding = UDim.new(0, 6)
+  new_layout.VerticalAlignment = Enum.VerticalAlignment.Center
+  new_layout.Parent = scrollingFrame
+
+  local scrollingFrame2 = Instance.new("ScrollingFrame")
+  scrollingFrame2.Size = UDim2.new(1, -24, 1, -92)
+  scrollingFrame2.Position = UDim2.new(0, 12, 0, 86)
+  scrollingFrame2.BackgroundTransparency = 1
+  scrollingFrame2.BorderSizePixel = 0
+  scrollingFrame2.ScrollBarThickness = 2
+  scrollingFrame2.ScrollBarImageColor3 = v4.blood2
+  scrollingFrame2.AutomaticCanvasSize = Enum.AutomaticSize.Y
+  scrollingFrame2.ZIndex = 12
+  scrollingFrame2.Parent = frame10
+
+  local uiGridLayout = Instance.new("UIGridLayout")
+  uiGridLayout.CellSize = UDim2.new(0, 84, 0, 84)
+  uiGridLayout.CellPadding = UDim2.new(0, 10, 0, 10)
+  uiGridLayout.Parent = scrollingFrame2
+
+  local textLabel5 = Instance.new("TextLabel")
+  textLabel5.AnchorPoint = Vector2.new(0.5, 0.5)
+  textLabel5.Position = UDim2.new(0.5, 0, 0.5, 0)
+  textLabel5.Size = UDim2.new(1, -30, 0, 80)
+  textLabel5.BackgroundTransparency = 1
+  textLabel5.Text = ""
+  textLabel5.Font = Enum.Font.Code
+  textLabel5.TextSize = 12
+  textLabel5.TextWrapped = true
+  textLabel5.TextColor3 = v4.subtext
+  textLabel5.ZIndex = 12
+  textLabel5.Parent = frame10
+
+  local scrollingFrame3 = Instance.new("ScrollingFrame")
+  scrollingFrame3.Size = UDim2.new(1, 0, 1, 0)
+  scrollingFrame3.BackgroundTransparency = 1
+  scrollingFrame3.BorderSizePixel = 0
+  scrollingFrame3.ScrollBarThickness = 2
+  scrollingFrame3.ScrollBarImageColor3 = v4.blood2
+  scrollingFrame3.AutomaticCanvasSize = Enum.AutomaticSize.Y
+  scrollingFrame3.Visible = false
+  scrollingFrame3.ZIndex = 12
+  scrollingFrame3.Parent = frame9
+
+  local new_layout2 = Instance.new("UIListLayout")
+  new_layout2.Padding = UDim.new(0, 8)
+  new_layout2.Parent = scrollingFrame3
+
+  local new_pad = Instance.new("UIPadding")
+  new_pad.PaddingTop = UDim.new(0, 12)
+  new_pad.PaddingLeft = UDim.new(0, 12)
+  new_pad.PaddingRight = UDim.new(0, 10)
+  new_pad.PaddingBottom = UDim.new(0, 10)
+  new_pad.Parent = scrollingFrame3
+
+  local frame13 = Instance.new("Frame")
+  frame13.Size = UDim2.new(1, 0, 0, 260)
+  frame13.BackgroundColor3 = v4.ink
+  frame13.BackgroundTransparency = 0.3
+  frame13.BorderSizePixel = 0
+  frame13.LayoutOrder = 1
+  frame13.ZIndex = 12
+  frame13.Parent = scrollingFrame3
+  f7(frame13, 8)
+  f1(frame13, v4.blood, 1, 0.65)
+
+  local textLabel6 = Instance.new("TextLabel")
+  textLabel6.Size = UDim2.new(1, -24, 0, 20)
+  textLabel6.Position = UDim2.new(0, 12, 0, 12)
+  textLabel6.BackgroundTransparency = 1
+  textLabel6.Text = v3[v5.currentTrack].name
+  textLabel6.Font = Enum.Font.Code
+  textLabel6.TextSize = 13
+  textLabel6.TextColor3 = v4.text
+  textLabel6.TextXAlignment = Enum.TextXAlignment.Left
+  textLabel6.TextTruncate = Enum.TextTruncate.AtEnd
+  textLabel6.ZIndex = 13
+  textLabel6.Parent = frame13
+
+  local textLabel7 = Instance.new("TextLabel")
+  textLabel7.Size = UDim2.new(1, -24, 0, 32)
+  textLabel7.Position = UDim2.new(0, 12, 0, 36)
+  textLabel7.BackgroundTransparency = 1
+  textLabel7.Text = "00:00 / 00:00"
+  textLabel7.Font = Enum.Font.Code
+  textLabel7.TextSize = 20
+  textLabel7.TextColor3 = v4.blood2
+  textLabel7.ZIndex = 13
+  textLabel7.Parent = frame13
+
+  local frame14 = Instance.new("Frame")
+  frame14.Size = UDim2.new(1, -24, 0, 6)
+  frame14.Position = UDim2.new(0, 12, 0, 84)
+  frame14.BackgroundColor3 = v4.blood
+  frame14.BackgroundTransparency = 0.75
+  frame14.BorderSizePixel = 0
+  frame14.ZIndex = 13
+  frame14.Parent = frame13
+  f7(frame14, 3)
+
+  local frame15 = Instance.new("Frame")
+  frame15.Size = UDim2.new(0, 0, 1, 0)
+  frame15.BackgroundColor3 = v4.blood2
+  frame15.BorderSizePixel = 0
+  frame15.ZIndex = 14
+  frame15.Parent = frame14
+  f7(frame15, 3)
+
+  local frame16 = Instance.new("Frame")
+  frame16.Size = UDim2.new(0, 12, 0, 12)
+  frame16.AnchorPoint = Vector2.new(0.5, 0.5)
+  frame16.Position = UDim2.new(0, 0, 0.5, 0)
+  frame16.BackgroundColor3 = v4.white
+  frame16.BorderSizePixel = 0
+  frame16.ZIndex = 15
+  frame16.Parent = frame14
+  f7(frame16, 6)
+
+  local textButton4 = Instance.new("TextButton")
+  textButton4.Size = UDim2.new(1, 0, 0, 16)
+  textButton4.Position = UDim2.new(0, 0, 0.5, -8)
+  textButton4.BackgroundTransparency = 1
+  textButton4.Text = ""
+  textButton4.AutoButtonColor = false
+  textButton4.ZIndex = 16
+  textButton4.Parent = frame14
+
+  local v20 = nil
+  v5.musicOn = false
+
+  local function f19(p32)
+    if not v20 or not v20.IsLoaded or v20.TimeLength <= 0 then return end
+    local v28 = math.clamp((p32 - frame14.AbsolutePosition.X) / math.max(1, frame14.AbsoluteSize.X), 0, 1)
+    frame15.Size = UDim2.new(v28, 0, 1, 0)
+    frame16.Position = UDim2.new(v28, 0, 0.5, 0)
+    v20.TimePosition = v28 * v20.TimeLength
+  end
+
+  local function f20()
+    if not v20 or not v20.IsLoaded or v20.TimeLength <= 0 then return end
+    local v29 = math.clamp(v20.TimePosition / v20.TimeLength, 0, 1)
+    if not v5.seekInput then
+      frame15.Size = UDim2.new(v29, 0, 1, 0)
+      frame16.Position = UDim2.new(v29, 0, 0.5, 0)
+    end
+    local function f21(p33)
+      return string.format("%d:%02d", math.floor(p33 / 60), math.floor(p33 % 60))
+    end
+    textLabel7.Text = f21(v20.TimePosition) .. " / " .. f21(v20.TimeLength)
+  end
+
+  local frame17 = Instance.new("Frame")
+  frame17.Size = UDim2.new(1, -24, 0, 40)
+  frame17.Position = UDim2.new(0, 12, 0, 104)
+  frame17.BackgroundTransparency = 1
+  frame17.ZIndex = 13
+  frame17.Parent = frame13
+
+  local new_layout3 = Instance.new("UIListLayout")
+  new_layout3.FillDirection = Enum.FillDirection.Horizontal
+  new_layout3.Padding = UDim.new(0, 6)
+  new_layout3.HorizontalAlignment = Enum.HorizontalAlignment.Center
+  new_layout3.VerticalAlignment = Enum.VerticalAlignment.Center
+  new_layout3.Parent = frame17
+
+  local function f22(text3, layoutOrder, p34)
+    local textButton5 = Instance.new("TextButton")
+    textButton5.Size = UDim2.new(0, p34 and 46 or 34, 0, 34)
+    textButton5.BackgroundColor3 = v4.blood
+    textButton5.BackgroundTransparency = 0.25
+    textButton5.Text = text3
+    textButton5.Font = Enum.Font.Code
+    textButton5.TextSize = 13
+    textButton5.TextColor3 = v4.white
+    textButton5.AutoButtonColor = false
+    textButton5.LayoutOrder = layoutOrder
+    textButton5.ZIndex = 14
+    textButton5.Parent = frame17
+    f7(textButton5, 6)
+    return textButton5
+  end
+
+  local v30 = f22("<<", 1)
+  local v31 = f22("R", 2)
+  local v32 = f22("-10", 3)
+  local v33 = f22("||", 4, true)
+  local v34 = f22("+10", 5)
+  local v35 = f22(">>", 6)
+
+  local function f23()
+    if not v20 then
+      v5.musicOn = false
+      v33.Text = ">"
+    else
+      local playing = v20.Playing and not v20.Paused
+      v5.musicOn = playing
+      v33.Text = playing and "||" or ">"
+    end
+  end
+
+  local function f15(trackIndex, requestId, shouldPlay)
+    if requestId ~= v5.musicRequestId then return nil, "Cancelled" end
+    local previousSound = soundService:FindFirstChild("SskidMusic")
+    if previousSound then pcall(function() previousSound:Stop() previousSound:Destroy() end) end
+    local track = v3[trackIndex]
+    if not track or not tostring(track.id):match("^%d+$") then return nil, "Invalid audio ID" end
+    local sound = Instance.new("Sound")
+    sound.Name = "SskidMusic"
+    sound.SoundId = "rbxassetid://" .. tostring(track.id)
+    sound.Volume = 0
+    sound.Looped = true
+    sound.Parent = soundService
+    if shouldPlay then
+      local playOk = pcall(function() sound:Play() end)
+      if not playOk then pcall(function() sound:Destroy() end) return nil, "Playback failed" end
+      tweenService:Create(sound, TweenInfo.new(0.7), { Volume = v5.musicVolume }):Play()
+    else
+      sound.Volume = v5.musicVolume
+    end
+    return sound, nil
+  end
+
+  local function f24(p35, forcePlay)
+    local trackIndex = p35
+    if trackIndex < 1 then trackIndex = #v3
+    elseif trackIndex > #v3 then trackIndex = 1 end
+    local shouldPlay = forcePlay == true or (v20 ~= nil and v20.Playing and not v20.Paused)
+    v5.currentTrack = trackIndex
+    v5.musicRequestId = v5.musicRequestId + 1
+    local musicRequestId = v5.musicRequestId
+    local selectedTrack = v3[trackIndex]
+    textLabel6.Text = T("loading", selectedTrack.name)
+    textLabel6.TextColor3 = v4.subtext
+    v33.Text = "..."
+    task.spawn(function()
+      local newSound, loadError = f15(trackIndex, musicRequestId, shouldPlay)
+      if musicRequestId ~= v5.musicRequestId then return end
+      v20 = newSound
+      if not newSound then
+        v5.musicOn = false
+        textLabel6.Text = T("unavailable", selectedTrack.name)
+        textLabel6.TextColor3 = v4.blood2
+        textLabel7.Text = T("audioFail")
+        v33.Text = ">"
+        return
+      end
+      textLabel6.Text = selectedTrack.name
+      textLabel6.TextColor3 = v4.text
+      textLabel7.Text = "00:00 / 00:00"
+      f23()
+    end)
+  end
+
+  f3(v30.MouseButton1Click, function() f24(v5.currentTrack - 1) end)
+  f3(v35.MouseButton1Click, function() f24(v5.currentTrack + 1) end)
+  f3(v31.MouseButton1Click, function()
+    if v20 and v20.IsLoaded and v20.TimeLength > 0 then pcall(function() v20.TimePosition = 0 end) end
+  end)
+  f3(v32.MouseButton1Click, function()
+    if v20 and v20.IsLoaded and v20.TimeLength > 0 then pcall(function() v20.TimePosition = math.max(0, v20.TimePosition - 10) end) end
+  end)
+  f3(v34.MouseButton1Click, function()
+    if v20 and v20.IsLoaded and v20.TimeLength > 0 then pcall(function() v20.TimePosition = math.min(v20.TimeLength, v20.TimePosition + 10) end) end
+  end)
+  f3(v33.MouseButton1Click, function()
+    if not v20 or not v20.Parent then f24(v5.currentTrack, true) return end
+    pcall(function()
+      if v20.Playing and not v20.Paused then v20:Pause() else v20:Play() end
+    end)
+    task.delay(0.1, f23)
+  end)
+
+  f3(textButton4.InputBegan, function(p36)
+    if f9(p36) then v5.seekInput = p36; f19(p36.Position.X) end
+  end)
+  f3(userInputService.InputChanged, function(p37)
+    if v5.seekInput and p37 == v5.seekInput and f2(p37) then f19(p37.Position.X) end
+  end)
+  f3(userInputService.InputEnded, function(p38)
+    if v5.seekInput and p38 == v5.seekInput then v5.seekInput = nil end
+  end)
+
+  local frame18 = Instance.new("Frame")
+  frame18.Size = UDim2.new(1, -24, 0, 8)
+  frame18.Position = UDim2.new(0, 12, 0, 156)
+  frame18.BackgroundColor3 = v4.blood
+  frame18.BackgroundTransparency = 0.75
+  frame18.BorderSizePixel = 0
+  frame18.ZIndex = 13
+  frame18.Parent = frame13
+  f7(frame18, 4)
+
+  local frame19 = Instance.new("Frame")
+  frame19.Size = UDim2.new(v5.musicVolume, 0, 1, 0)
+  frame19.BackgroundColor3 = v4.blood2
+  frame19.BorderSizePixel = 0
+  frame19.ZIndex = 14
+  frame19.Parent = frame18
+  f7(frame19, 4)
+
+  local frame20 = Instance.new("Frame")
+  frame20.Size = UDim2.new(0, 14, 0, 14)
+  frame20.AnchorPoint = Vector2.new(0.5, 0.5)
+  frame20.Position = UDim2.new(v5.musicVolume, 0, 0.5, 0)
+  frame20.BackgroundColor3 = v4.white
+  frame20.BorderSizePixel = 0
+  frame20.ZIndex = 15
+  frame20.Parent = frame18
+  f7(frame20, 7)
+
+  local textLabel8 = Instance.new("TextLabel")
+  textLabel8.Size = UDim2.new(1, -24, 0, 18)
+  textLabel8.Position = UDim2.new(0, 12, 0, 172)
+  textLabel8.BackgroundTransparency = 1
+  textLabel8.Text = T("volume", math.floor(v5.musicVolume * 100))
+  textLabel8.Font = Enum.Font.Code
+  textLabel8.TextSize = 11
+  textLabel8.TextColor3 = v4.subtext
+  textLabel8.TextXAlignment = Enum.TextXAlignment.Left
+  textLabel8.ZIndex = 13
+  textLabel8.Parent = frame13
+
+  local textButton6 = Instance.new("TextButton")
+  textButton6.Size = UDim2.new(1, 0, 0, 20)
+  textButton6.Position = UDim2.new(0, 0, 0.5, -10)
+  textButton6.BackgroundTransparency = 1
+  textButton6.Text = ""
+  textButton6.AutoButtonColor = false
+  textButton6.ZIndex = 16
+  textButton6.Parent = frame18
+
+  local function f25(p39)
+    local v38 = math.clamp((p39 - frame18.AbsolutePosition.X) / math.max(1, frame18.AbsoluteSize.X), 0, 1)
+    frame19.Size = UDim2.new(v38, 0, 1, 0)
+    frame20.Position = UDim2.new(v38, 0, 0.5, 0)
+    v5.musicVolume = v38
+    if v20 then v20.Volume = v38 end
+    textLabel8.Text = T("volume", math.floor(v38 * 100))
+  end
+
+  f3(textButton6.InputBegan, function(p40)
+    if f9(p40) then v5.volInput = p40; f25(p40.Position.X) end
+  end)
+  f3(userInputService.InputChanged, function(p41)
+    if v5.volInput and p41 == v5.volInput and f2(p41) then f25(p41.Position.X) end
+  end)
+  f3(userInputService.InputEnded, function(p42)
+    if v5.volInput and p42 == v5.volInput then v5.volInput = nil end
+  end)
+
+  local textLabel9 = Instance.new("TextLabel")
+  textLabel9.Size = UDim2.new(1, 0, 0, 20)
+  textLabel9.BackgroundTransparency = 1
+  textLabel9.Text = T("playlist", #v3)
+  textLabel9.Font = Enum.Font.Code
+  textLabel9.TextSize = 11
+  textLabel9.TextColor3 = v4.subtext
+  textLabel9.TextXAlignment = Enum.TextXAlignment.Left
+  textLabel9.LayoutOrder = 2
+  textLabel9.ZIndex = 12
+  textLabel9.Parent = scrollingFrame3
+
+  local v39 = {}
+  local function f26()
+    for index4, value5 in ipairs(v39) do
+      local v40 = index4 == v5.currentTrack
+      f6(value5, TweenInfo.new(0.2), {
+        BackgroundTransparency = v40 and 0.1 or 0.5,
+        BackgroundColor3 = v40 and v4.blood or v4.ink,
+      })
+    end
+  end
+
+  for index5, value6 in ipairs(v3) do
+    local v41 = index5
+    local textButton7 = Instance.new("TextButton")
+    textButton7.Size = UDim2.new(1, 0, 0, 42)
+    textButton7.BackgroundColor3 = v4.ink
+    textButton7.BackgroundTransparency = 0.5
+    textButton7.BorderSizePixel = 0
+    textButton7.Text = ""
+    textButton7.AutoButtonColor = false
+    textButton7.LayoutOrder = 2 + v41
+    textButton7.ZIndex = 12
+    textButton7.Parent = scrollingFrame3
+    f7(textButton7, 8)
+    f1(textButton7, v4.blood, 1, 0.6)
+
+    local textLabel10 = Instance.new("TextLabel")
+    textLabel10.Size = UDim2.new(0, 32, 1, 0)
+    textLabel10.Position = UDim2.new(0, 8, 0, 0)
+    textLabel10.BackgroundTransparency = 1
+    textLabel10.Text = string.format("%02d", v41)
+    textLabel10.Font = Enum.Font.Code
+    textLabel10.TextSize = 13
+    textLabel10.TextColor3 = v4.blood2
+    textLabel10.ZIndex = 13
+    textLabel10.Parent = textButton7
+
+    local textLabel11 = Instance.new("TextLabel")
+    textLabel11.Size = UDim2.new(1, -50, 1, 0)
+    textLabel11.Position = UDim2.new(0, 44, 0, 0)
+    textLabel11.BackgroundTransparency = 1
+    textLabel11.Text = value6.name
+    textLabel11.Font = Enum.Font.Code
+    textLabel11.TextSize = 11
+    textLabel11.TextColor3 = v4.text
+    textLabel11.TextXAlignment = Enum.TextXAlignment.Left
+    textLabel11.TextTruncate = Enum.TextTruncate.AtEnd
+    textLabel11.ZIndex = 13
+    textLabel11.Parent = textButton7
+
+    f3(textButton7.MouseButton1Click, function() f24(v41); f26() end)
+    table.insert(v39, textButton7)
+  end
+
+  f26()
+
+  local scrollingFrame4 = Instance.new("ScrollingFrame")
+  scrollingFrame4.Size = UDim2.new(1, 0, 1, 0)
+  scrollingFrame4.BackgroundTransparency = 1
+  scrollingFrame4.BorderSizePixel = 0
+  scrollingFrame4.ScrollBarThickness = 2
+  scrollingFrame4.ScrollBarImageColor3 = v4.blood2
+  scrollingFrame4.AutomaticCanvasSize = Enum.AutomaticSize.Y
+  scrollingFrame4.Visible = false
+  scrollingFrame4.ZIndex = 12
+  scrollingFrame4.Parent = frame9
+
+  local new_layout4 = Instance.new("UIListLayout")
+  new_layout4.Padding = UDim.new(0, 8)
+  new_layout4.Parent = scrollingFrame4
+
+  local new_pad2 = Instance.new("UIPadding")
+  new_pad2.PaddingTop = UDim.new(0, 12)
+  new_pad2.PaddingLeft = UDim.new(0, 12)
+  new_pad2.PaddingRight = UDim.new(0, 10)
+  new_pad2.PaddingBottom = UDim.new(0, 10)
+  new_pad2.Parent = scrollingFrame4
+
+  local function f27(parent4, p43, layoutOrder2)
+    local canvasGroup = Instance.new("CanvasGroup")
+    canvasGroup.Size = UDim2.new(1, 0, 0, p43)
+    canvasGroup.BackgroundColor3 = v4.ink
+    canvasGroup.BackgroundTransparency = 0.3
+    canvasGroup.BorderSizePixel = 0
+    canvasGroup.LayoutOrder = layoutOrder2
+    canvasGroup.ZIndex = 12
+    canvasGroup.Parent = parent4
+    f7(canvasGroup, 8)
+    f1(canvasGroup, v4.blood, 1, 0.65)
+    return canvasGroup
+  end
+
+  local parent5 = f27(scrollingFrame4, 188, 1)
+
+  local frame21 = Instance.new("Frame")
+  frame21.Size = UDim2.new(0, 104, 0, 104)
+  frame21.AnchorPoint = Vector2.new(0.5, 0)
+  frame21.Position = UDim2.new(0.5, 0, 0, 14)
+  frame21.BackgroundTransparency = 1
+  frame21.ZIndex = 13
+  frame21.Parent = parent5
+  f7(frame21, 52)
+  f1(frame21, v4.blood2, 2.5, 0.2)
+
+  local imageLabel3 = Instance.new("ImageLabel")
+  imageLabel3.Size = UDim2.new(1, -8, 1, -8)
+  imageLabel3.AnchorPoint = Vector2.new(0.5, 0.5)
+  imageLabel3.Position = UDim2.new(0.5, 0, 0.5, 0)
+  imageLabel3.BackgroundTransparency = 1
+  imageLabel3.Image = "rbxassetid://107364040359004"
+  imageLabel3.ZIndex = 14
+  imageLabel3.Parent = frame21
+  f7(imageLabel3, 48)
+
+  f3(runService.Heartbeat, function()
+    if v5.destroyed then return end
+    if frame21 and frame21.Parent then frame21.Rotation = (frame21.Rotation + 0.4) % 360 end
+  end)
+
+  local textLabel12 = Instance.new("TextLabel")
+  textLabel12.Size = UDim2.new(1, 0, 0, 18)
+  textLabel12.Position = UDim2.new(0, 0, 0, 124)
+  textLabel12.BackgroundTransparency = 1
+  textLabel12.Text = "Sskidvc"
+  textLabel12.Font = Enum.Font.Code
+  textLabel12.TextSize = 14
+  textLabel12.TextColor3 = v4.text
+  textLabel12.ZIndex = 13
+  textLabel12.Parent = parent5
+
+  local textLabel13 = Instance.new("TextLabel")
+  textLabel13.Size = UDim2.new(1, -20, 0, 16)
+  textLabel13.Position = UDim2.new(0, 10, 0, 144)
+  textLabel13.BackgroundTransparency = 1
+  textLabel13.Text = "Built by Sepehr (Sskid)"
+  textLabel13.Font = Enum.Font.Code
+  textLabel13.TextSize = 10
+  textLabel13.TextColor3 = v4.subtext
+  textLabel13.ZIndex = 13
+  textLabel13.Parent = parent5
+
+  local textLabel14 = Instance.new("TextLabel")
+  textLabel14.Size = UDim2.new(1, -20, 0, 14)
+  textLabel14.Position = UDim2.new(0, 10, 0, 162)
+  textLabel14.BackgroundTransparency = 1
+  textLabel14.Text = T("version", #HUB_SCRIPTS)
+  textLabel14.Font = Enum.Font.Code
+  textLabel14.TextSize = 9
+  textLabel14.TextColor3 = v4.dim
+  textLabel14.ZIndex = 13
+  textLabel14.Parent = parent5
+
+  local v42 = typeof(setclipboard) == "function" and setclipboard
+    or typeof(toclipboard) == "function" and toclipboard or nil
+
+  for index6, value7 in ipairs({
+    { "Roblox", "Sskidvc", "Sskidvc" },
+    { "Channel", "t.me/Sskidteam", "https://t.me/Sskidteam" },
+    { "Group", "t.me/Sskidvangurd", "https://t.me/Sskidvangurd" },
+    { "Telegram", "@Sskidvc", "@Sskidvc" },
+    { "TikTok", "sskidvc", "sskidvc" },
+  }) do
+    local v43 = value7
+    local parent6 = f27(scrollingFrame4, 40, 1 + index6)
+
+    local textLabel15 = Instance.new("TextLabel")
+    textLabel15.Size = UDim2.new(0.42, 0, 1, 0)
+    textLabel15.Position = UDim2.new(0, 12, 0, 0)
+    textLabel15.BackgroundTransparency = 1
+    textLabel15.Text = v43[1]
+    textLabel15.Font = Enum.Font.Code
+    textLabel15.TextSize = 12
+    textLabel15.TextColor3 = v4.text
+    textLabel15.TextXAlignment = Enum.TextXAlignment.Left
+    textLabel15.ZIndex = 13
+    textLabel15.Parent = parent6
+
+    local textLabel16 = Instance.new("TextLabel")
+    textLabel16.Size = UDim2.new(0.58, -12, 1, 0)
+    textLabel16.Position = UDim2.new(0.42, 0, 0, 0)
+    textLabel16.BackgroundTransparency = 1
+    textLabel16.Text = v43[2]
+    textLabel16.Font = Enum.Font.Code
+    textLabel16.TextSize = 11
+    textLabel16.TextColor3 = v4.blood2
+    textLabel16.TextXAlignment = Enum.TextXAlignment.Right
+    textLabel16.ZIndex = 13
+    textLabel16.Parent = parent6
+
+    local textButton8 = Instance.new("TextButton")
+    textButton8.Size = UDim2.new(1, 0, 1, 0)
+    textButton8.BackgroundTransparency = 1
+    textButton8.Text = ""
+    textButton8.AutoButtonColor = false
+    textButton8.ZIndex = 20
+    textButton8.Parent = parent6
+
+    f3(textButton8.MouseButton1Click, function()
+      if v42 then
+        pcall(v42, v43[3])
+        f4(T("copied"), v43[3])
+      else
+        f4(v43[1], v43[3])
+      end
+    end)
+  end
+
+  local scrollingFrame5 = Instance.new("ScrollingFrame")
+  scrollingFrame5.Size = UDim2.new(1, 0, 1, 0)
+  scrollingFrame5.BackgroundTransparency = 1
+  scrollingFrame5.BorderSizePixel = 0
+  scrollingFrame5.ScrollBarThickness = 2
+  scrollingFrame5.ScrollBarImageColor3 = v4.blood2
+  scrollingFrame5.AutomaticCanvasSize = Enum.AutomaticSize.Y
+  scrollingFrame5.Visible = false
+  scrollingFrame5.ZIndex = 12
+  scrollingFrame5.Parent = frame9
+
+  local new_layout5 = Instance.new("UIListLayout")
+  new_layout5.Padding = UDim.new(0, 8)
+  new_layout5.Parent = scrollingFrame5
+
+  local new_pad3 = Instance.new("UIPadding")
+  new_pad3.PaddingTop = UDim.new(0, 12)
+  new_pad3.PaddingLeft = UDim.new(0, 12)
+  new_pad3.PaddingRight = UDim.new(0, 10)
+  new_pad3.PaddingBottom = UDim.new(0, 10)
+  new_pad3.Parent = scrollingFrame5
+
+  local parent7 = f27(scrollingFrame5, 90, 1)
+
+  local textLabel17 = Instance.new("TextLabel")
+  textLabel17.Size = UDim2.new(1, -24, 0, 22)
+  textLabel17.Position = UDim2.new(0, 12, 0, 10)
+  textLabel17.BackgroundTransparency = 1
+  textLabel17.Text = T("aboutTitle")
+  textLabel17.Font = Enum.Font.Code
+  textLabel17.TextSize = 13
+  textLabel17.TextColor3 = v4.text
+  textLabel17.TextXAlignment = Enum.TextXAlignment.Left
+  textLabel17.ZIndex = 13
+  textLabel17.Parent = parent7
+
+  local textLabel18 = Instance.new("TextLabel")
+  textLabel18.Size = UDim2.new(1, -24, 0, 56)
+  textLabel18.Position = UDim2.new(0, 12, 0, 34)
+  textLabel18.BackgroundTransparency = 1
+  textLabel18.Text = T("aboutText", #HUB_SCRIPTS)
+  textLabel18.Font = Enum.Font.Code
+  textLabel18.TextSize = 11
+  textLabel18.TextColor3 = v4.blood2
+  textLabel18.TextXAlignment = Enum.TextXAlignment.Left
+  textLabel18.TextYAlignment = Enum.TextYAlignment.Top
+  textLabel18.TextWrapped = true
+  textLabel18.ZIndex = 13
+  textLabel18.Parent = parent7
+
+  local textLabel19 = Instance.new("TextLabel")
+  textLabel19.Size = UDim2.new(1, 0, 0, 18)
+  textLabel19.BackgroundTransparency = 1
+  textLabel19.Text = T("version", #HUB_SCRIPTS)
+  textLabel19.Font = Enum.Font.Code
+  textLabel19.TextSize = 10
+  textLabel19.TextColor3 = v4.dim
+  textLabel19.LayoutOrder = 2
+  textLabel19.ZIndex = 12
+  textLabel19.Parent = scrollingFrame5
+
+  print("[SSKID] UI base ok")
+
+  -- AI section (compact)
+  local aiConfig = { provider = "gemini", apiKey = "", history = {}, busy = false }
+  local aiStatus
+  local aiProviderHints = {
+    gemini = "Get key: aistudio.google.com/apikey",
+    deepseek = "Get key: platform.deepseek.com",
+    openai = "Get key: platform.openai.com/api-keys",
+  }
+
+  pcall(function()
+    if readfile then
+      local data = readfile("sskid_ai.json")
+      if data and #data > 2 then
+        local ok, parsed = pcall(function() return httpService:JSONDecode(data) end)
+        if ok and type(parsed) == "table" then
+          aiConfig.provider = parsed.provider or "gemini"
+          aiConfig.apiKey = parsed.apiKey or ""
+        end
+      end
+    end
+  end)
+
+  local function aiSaveConfig()
+    if writefile then
+      pcall(function()
+        writefile("sskid_ai.json", httpService:JSONEncode({
+          provider = aiConfig.provider,
+          apiKey = aiConfig.apiKey,
+        }))
+      end)
+    end
+  end
+
+  local function aiGetHttp()
+    if syn and syn.request then return syn.request end
+    if http_request then return http_request end
+    if request then return request end
+    if fluxus and fluxus.request then return fluxus.request end
+    return nil
+  end
+
+  local function aiRequest(userMessage)
+    local http = aiGetHttp()
+    if not http then return nil, "No HTTP in executor" end
+    if aiConfig.apiKey == "" then return nil, "Set API key first" end
+    local sysPrompt = "You are a Roblox Luau expert. Wrap code in ```lua blocks. Be concise. Reply in same language."
+    local provider = aiConfig.provider
+    local url, body, headers
+    if provider == "gemini" then
+      url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" .. aiConfig.apiKey
+      local contents = {}
+      for _, h in ipairs(aiConfig.history) do
+        contents[#contents+1] = { role = h.role == "assistant" and "model" or "user", parts = {{text = h.content}} }
+      end
+      contents[#contents+1] = { role = "user", parts = {{text = userMessage}} }
+      body = httpService:JSONEncode({
+        system_instruction = { parts = {{text = sysPrompt}} },
+        contents = contents,
+        generationConfig = { maxOutputTokens = 2048, temperature = 0.7 },
+      })
+      headers = { ["Content-Type"] = "application/json" }
+    elseif provider == "deepseek" then
+      url = "https://api.deepseek.com/chat/completions"
+      local messages = {{role="system", content=sysPrompt}}
+      for _, h in ipairs(aiConfig.history) do messages[#messages+1] = {role=h.role, content=h.content} end
+      messages[#messages+1] = {role="user", content=userMessage}
+      body = httpService:JSONEncode({ model = "deepseek-chat", messages = messages, max_tokens = 2048 })
+      headers = { ["Content-Type"] = "application/json", ["Authorization"] = "Bearer " .. aiConfig.apiKey }
+    else
+      url = "https://api.openai.com/v1/chat/completions"
+      local messages = {{role="system", content=sysPrompt}}
+      for _, h in ipairs(aiConfig.history) do messages[#messages+1] = {role=h.role, content=h.content} end
+      messages[#messages+1] = {role="user", content=userMessage}
+      body = httpService:JSONEncode({ model = "gpt-4o-mini", messages = messages, max_tokens = 2048 })
+      headers = { ["Content-Type"] = "application/json", ["Authorization"] = "Bearer " .. aiConfig.apiKey }
+    end
+    local ok, res = pcall(function() return http({ Url = url, Method = "POST", Headers = headers, Body = body }) end)
+    if not ok then return nil, "HTTP err: " .. tostring(res):sub(1, 120) end
+    if type(res) ~= "table" or not res.Body then return nil, "Empty response" end
+    local ok2, data = pcall(function() return httpService:JSONDecode(res.Body) end)
+    if not ok2 then return nil, "Bad JSON" end
+    if data.error then return nil, "API err: " .. tostring(data.error.message or data.error) end
+    if provider == "gemini" then
+      local c = data.candidates and data.candidates[1]
+      if c and c.content and c.content.parts then
+        local out = ""
+        for _, p in ipairs(c.content.parts) do if p.text then out = out .. p.text end end
+        if out ~= "" then return out end
+      end
+      return nil, "No text"
+    else
+      local c = data.choices and data.choices[1]
+      if c and c.message and c.message.content then return c.message.content end
+      return nil, "No text"
+    end
+  end
+
+  local aiPage = Instance.new("Frame")
+  aiPage.Name = "AiPage"
+  aiPage.Size = UDim2.new(1, 0, 1, 0)
+  aiPage.BackgroundTransparency = 1
+  aiPage.Visible = false
+  aiPage.ZIndex = 12
+  aiPage.Parent = frame9
+
+  local aiConfigCard = Instance.new("Frame")
+  aiConfigCard.Size = UDim2.new(1, -24, 0, 186)
+  aiConfigCard.Position = UDim2.new(0, 12, 0, 10)
+  aiConfigCard.BackgroundColor3 = v4.surface2
+  aiConfigCard.BackgroundTransparency = 0.05
+  aiConfigCard.BorderSizePixel = 0
+  aiConfigCard.Parent = aiPage
+  f7(aiConfigCard, 8)
+  f1(aiConfigCard, v4.blood2, 1.5, 0.35)
+
+  local aiProviders = { {key="gemini", label="Gemini"}, {key="deepseek", label="DeepSeek"}, {key="openai", label="ChatGPT"} }
+  local aiProviderBtns = {}
+  for i, p in ipairs(aiProviders) do
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0, 105, 0, 32)
+    btn.Position = UDim2.new(0, 10 + (i-1)*110, 0, 10)
+    btn.BackgroundColor3 = v4.blood
+    btn.BackgroundTransparency = (p.key == aiConfig.provider) and 0.05 or 0.6
+    btn.Text = p.label
+    btn.Font = Enum.Font.Code
+    btn.TextSize = 12
+    btn.TextColor3 = (p.key == aiConfig.provider) and v4.white or v4.subtext
+    btn.AutoButtonColor = false
+    btn.Parent = aiConfigCard
+    f7(btn, 6)
+    f1(btn, v4.blood2, 1.5, 0.4)
+    btn.MouseButton1Click:Connect(function()
+      aiConfig.provider = p.key
+      for j, b in ipairs(aiProviderBtns) do
+        local active = aiProviders[j].key == aiConfig.provider
+        tweenService:Create(b, TweenInfo.new(0.2), {
+          BackgroundTransparency = active and 0.05 or 0.6,
+          TextColor3 = active and v4.white or v4.subtext,
+        }):Play()
+      end
+      if aiStatus then aiStatus.Text = aiProviderHints[aiConfig.provider] or "" end
+      aiSaveConfig()
+    end)
+    table.insert(aiProviderBtns, btn)
+  end
+
+  local apiKeyLabel = Instance.new("TextLabel")
+  apiKeyLabel.Size = UDim2.new(0, 70, 0, 26)
+  apiKeyLabel.Position = UDim2.new(0, 10, 0, 50)
+  apiKeyLabel.BackgroundTransparency = 1
+  apiKeyLabel.Text = "API Key:"
+  apiKeyLabel.Font = Enum.Font.Code
+  apiKeyLabel.TextSize = 11
+  apiKeyLabel.TextColor3 = v4.text
+  apiKeyLabel.TextXAlignment = Enum.TextXAlignment.Left
+  apiKeyLabel.Parent = aiConfigCard
+
+  local apiKeyBox = Instance.new("TextBox")
+  apiKeyBox.Size = UDim2.new(1, -100, 0, 26)
+  apiKeyBox.Position = UDim2.new(0, 84, 0, 50)
+  apiKeyBox.BackgroundColor3 = v4.ink
+  apiKeyBox.BackgroundTransparency = 0.15
+  apiKeyBox.Text = aiConfig.apiKey
+  apiKeyBox.PlaceholderText = "paste your API key"
+  apiKeyBox.PlaceholderColor3 = v4.subtext
+  apiKeyBox.TextColor3 = v4.white
+  apiKeyBox.Font = Enum.Font.Code
+  apiKeyBox.TextSize = 11
+  apiKeyBox.TextXAlignment = Enum.TextXAlignment.Left
+  apiKeyBox.ClearTextOnFocus = false
+  apiKeyBox.Parent = aiConfigCard
+  f7(apiKeyBox, 4)
+  f1(apiKeyBox, v4.blood2, 1.5, 0.4)
+  apiKeyBox.FocusLost:Connect(function()
+    aiConfig.apiKey = apiKeyBox.Text
+    aiSaveConfig()
+    if aiStatus and aiConfig.apiKey ~= "" then aiStatus.Text = "Ready" end
+  end)
+
+  aiStatus = Instance.new("TextLabel")
+  aiStatus.Size = UDim2.new(1, -110, 0, 18)
+  aiStatus.Position = UDim2.new(0, 10, 0, 82)
+  aiStatus.BackgroundTransparency = 1
+  aiStatus.Text = aiConfig.apiKey == "" and "Set API key first" or "Ready"
+  aiStatus.Font = Enum.Font.Code
+  aiStatus.TextSize = 10
+  aiStatus.TextColor3 = v4.blood2
+  aiStatus.TextXAlignment = Enum.TextXAlignment.Left
+  aiStatus.Parent = aiConfigCard
+
+  local aiClearBtn = Instance.new("TextButton")
+  aiClearBtn.Size = UDim2.new(0, 100, 0, 28)
+  aiClearBtn.Position = UDim2.new(1, -110, 0, 110)
+  aiClearBtn.BackgroundColor3 = v4.ink
+  aiClearBtn.BackgroundTransparency = 0.2
+  aiClearBtn.Text = "CLEAR CHAT"
+  aiClearBtn.Font = Enum.Font.Code
+  aiClearBtn.TextSize = 10
+  aiClearBtn.TextColor3 = v4.text
+  aiClearBtn.AutoButtonColor = false
+  aiClearBtn.Parent = aiConfigCard
+  f7(aiClearBtn, 4)
+  f1(aiClearBtn, v4.blood2, 1, 0.45)
+
+  local aiCommunityLabel = Instance.new("TextLabel")
+  aiCommunityLabel.Size = UDim2.new(1, -110, 0, 22)
+  aiCommunityLabel.Position = UDim2.new(0, 10, 0, 146)
+  aiCommunityLabel.BackgroundTransparency = 1
+  aiCommunityLabel.Text = "Community AI — bring your own key"
+  aiCommunityLabel.Font = Enum.Font.Code
+  aiCommunityLabel.TextSize = 9
+  aiCommunityLabel.TextColor3 = v4.subtext
+  aiCommunityLabel.TextXAlignment = Enum.TextXAlignment.Left
+  aiCommunityLabel.Parent = aiConfigCard
+
+  local aiMessages = Instance.new("ScrollingFrame")
+  aiMessages.Size = UDim2.new(1, -24, 1, -264)
+  aiMessages.Position = UDim2.new(0, 12, 0, 204)
+  aiMessages.BackgroundColor3 = v4.surface2
+  aiMessages.BackgroundTransparency = 0.15
+  aiMessages.BorderSizePixel = 0
+  aiMessages.ScrollBarThickness = 3
+  aiMessages.ScrollBarImageColor3 = v4.blood2
+  aiMessages.AutomaticCanvasSize = Enum.AutomaticSize.Y
+  aiMessages.CanvasSize = UDim2.new(0, 0, 0, 0)
+  aiMessages.Parent = aiPage
+  f7(aiMessages, 8)
+  f1(aiMessages, v4.blood2, 1.5, 0.4)
+
+  local aiMsgLayout = Instance.new("UIListLayout")
+  aiMsgLayout.Padding = UDim.new(0, 6)
+  aiMsgLayout.SortOrder = Enum.SortOrder.LayoutOrder
+  aiMsgLayout.Parent = aiMessages
+
+  local aiMsgPad = Instance.new("UIPadding")
+  aiMsgPad.PaddingTop = UDim.new(0, 8)
+  aiMsgPad.PaddingLeft = UDim.new(0, 8)
+  aiMsgPad.PaddingRight = UDim.new(0, 8)
+  aiMsgPad.PaddingBottom = UDim.new(0, 8)
+  aiMsgPad.Parent = aiMessages
+
+  aiClearBtn.MouseButton1Click:Connect(function()
+    aiConfig.history = {}
+    for _, child in ipairs(aiMessages:GetChildren()) do
+      if child:IsA("Frame") then child:Destroy() end
+    end
+    if aiStatus then aiStatus.Text = "Chat cleared" end
+  end)
+
+  local aiInput = Instance.new("TextBox")
+  aiInput.Size = UDim2.new(1, -128, 0, 44)
+  aiInput.Position = UDim2.new(0, 12, 1, -12)
+  aiInput.AnchorPoint = Vector2.new(0, 1)
+  aiInput.BackgroundColor3 = v4.surface2
+  aiInput.BackgroundTransparency = 0.05
+  aiInput.Text = ""
+  aiInput.PlaceholderText = "Ask the AI..."
+  aiInput.PlaceholderColor3 = v4.subtext
+  aiInput.TextColor3 = v4.white
+  aiInput.Font = Enum.Font.Code
+  aiInput.TextSize = 12
+  aiInput.TextXAlignment = Enum.TextXAlignment.Left
+  aiInput.ClearTextOnFocus = false
+  aiInput.Parent = aiPage
+  f7(aiInput, 8)
+  f1(aiInput, v4.blood2, 1.5, 0.4)
+
+  local aiSendBtn = Instance.new("TextButton")
+  aiSendBtn.Size = UDim2.new(0, 100, 0, 44)
+  aiSendBtn.Position = UDim2.new(1, -112, 1, -12)
+  aiSendBtn.AnchorPoint = Vector2.new(0, 1)
+  aiSendBtn.BackgroundColor3 = v4.blood
+  aiSendBtn.BackgroundTransparency = 0.05
+  aiSendBtn.Text = "SEND"
+  aiSendBtn.Font = Enum.Font.Code
+  aiSendBtn.TextSize = 14
+  aiSendBtn.TextColor3 = v4.white
+  aiSendBtn.AutoButtonColor = false
+  aiSendBtn.Parent = aiPage
+  f7(aiSendBtn, 8)
+  f1(aiSendBtn, v4.blood2, 2, 0.2)
+
+  local function aiAddMessage(role, text)
+    local isUser = role == "user"
+    local container = Instance.new("Frame")
+    container.Size = UDim2.new(1, 0, 0, 0)
+    container.AutomaticSize = Enum.AutomaticSize.Y
+    container.BackgroundColor3 = isUser and v4.blood or v4.surface
+    container.BackgroundTransparency = isUser and 0.15 or 0.05
+    container.BorderSizePixel = 0
+    container.Parent = aiMessages
+    f7(container, 8)
+    f1(container, isUser and v4.blood2 or v4.blood, 1.5, 0.35)
+
+    local pad = Instance.new("UIPadding")
+    pad.PaddingTop = UDim.new(0, 8)
+    pad.PaddingBottom = UDim.new(0, 8)
+    pad.PaddingLeft = UDim.new(0, 10)
+    pad.PaddingRight = UDim.new(0, 10)
+    pad.Parent = container
+
+    local layout = Instance.new("UIListLayout")
+    layout.Padding = UDim.new(0, 6)
+    layout.SortOrder = Enum.SortOrder.LayoutOrder
+    layout.Parent = container
+
+    local roleLbl = Instance.new("TextLabel")
+    roleLbl.Size = UDim2.new(1, -60, 0, 16)
+    roleLbl.BackgroundTransparency = 1
+    roleLbl.Text = isUser and "YOU" or (aiConfig.provider:upper() .. " — " .. #text .. " chars")
+    roleLbl.Font = Enum.Font.Code
+    roleLbl.TextSize = 10
+    roleLbl.TextColor3 = isUser and v4.white or v4.blood2
+    roleLbl.TextXAlignment = Enum.TextXAlignment.Left
+    roleLbl.LayoutOrder = 1
+    roleLbl.Parent = container
+
+    local parts = {}
+    local pos = 1
+    while true do
+      local s = string.find(text, "```", pos)
+      if not s then
+        if pos <= #text then parts[#parts+1] = {kind="text", content=text:sub(pos)} end
+        break
+      end
+      if s > pos then parts[#parts+1] = {kind="text", content=text:sub(pos, s-1)} end
+      local e = string.find(text, "```", s+3)
+      if not e then parts[#parts+1] = {kind="text", content=text:sub(s)} break end
+      local block = text:sub(s+3, e-1)
+      local firstNL = string.find(block, "\n")
+      if firstNL then block = block:sub(firstNL+1) end
+      parts[#parts+1] = {kind="code", content=block}
+      pos = e + 3
+    end
+
+    local order = 2
+    for _, part in ipairs(parts) do
+      if part.kind == "text" then
+        local txt = Instance.new("TextLabel")
+        txt.Size = UDim2.new(1, 0, 0, 0)
+        txt.AutomaticSize = Enum.AutomaticSize.Y
+        txt.BackgroundTransparency = 1
+        txt.Text = part.content
+        txt.Font = Enum.Font.Code
+        txt.TextSize = 11
+        txt.TextColor3 = v4.white
+        txt.TextWrapped = true
+        txt.TextXAlignment = Enum.TextXAlignment.Left
+        txt.TextYAlignment = Enum.TextYAlignment.Top
+        txt.LayoutOrder = order
+        txt.Parent = container
+        order = order + 1
+      elseif part.kind == "code" then
+        local codeFrame = Instance.new("Frame")
+        codeFrame.Size = UDim2.new(1, 0, 0, 0)
+        codeFrame.AutomaticSize = Enum.AutomaticSize.Y
+        codeFrame.BackgroundColor3 = v4.ink
+        codeFrame.BackgroundTransparency = 0.05
+        codeFrame.BorderSizePixel = 0
+        codeFrame.LayoutOrder = order
+        codeFrame.Parent = container
+        f7(codeFrame, 4)
+        f1(codeFrame, v4.blood2, 1.5, 0.3)
+
+        local cpad = Instance.new("UIPadding")
+        cpad.PaddingTop = UDim.new(0, 6)
+        cpad.PaddingBottom = UDim.new(0, 6)
+        cpad.PaddingLeft = UDim.new(0, 8)
+        cpad.PaddingRight = UDim.new(0, 8)
+        cpad.Parent = codeFrame
+
+        local clayout = Instance.new("UIListLayout")
+        clayout.Padding = UDim.new(0, 4)
+        clayout.Parent = codeFrame
+
+        local codeTxt = Instance.new("TextBox")
+        codeTxt.Size = UDim2.new(1, 0, 0, 0)
+        codeTxt.AutomaticSize = Enum.AutomaticSize.Y
+        codeTxt.BackgroundTransparency = 1
+        codeTxt.Text = part.content
+        codeTxt.Font = Enum.Font.Code
+        codeTxt.TextSize = 10
+        codeTxt.TextColor3 = v4.blood2
+        codeTxt.TextWrapped = true
+        codeTxt.TextXAlignment = Enum.TextXAlignment.Left
+        codeTxt.TextYAlignment = Enum.TextYAlignment.Top
+        codeTxt.TextEditable = false
+        codeTxt.ClearTextOnFocus = false
+        codeTxt.LayoutOrder = 1
+        codeTxt.Parent = codeFrame
+
+        local btnRow = Instance.new("Frame")
+        btnRow.Size = UDim2.new(1, 0, 0, 24)
+        btnRow.BackgroundTransparency = 1
+        btnRow.LayoutOrder = 2
+        btnRow.Parent = codeFrame
+
+        local copyBtn = Instance.new("TextButton")
+        copyBtn.Size = UDim2.new(0, 72, 0, 24)
+        copyBtn.Position = UDim2.new(0, 0, 0, 0)
+        copyBtn.BackgroundColor3 = v4.blood
+        copyBtn.BackgroundTransparency = 0.1
+        copyBtn.Text = "COPY"
+        copyBtn.Font = Enum.Font.Code
+        copyBtn.TextSize = 10
+        copyBtn.TextColor3 = v4.white
+        copyBtn.AutoButtonColor = false
+        copyBtn.Parent = btnRow
+        f7(copyBtn, 4)
+        f1(copyBtn, v4.blood2, 1, 0.4)
+
+        copyBtn.MouseButton1Click:Connect(function()
+          if v42 then
+            pcall(v42, part.content)
+            copyBtn.Text = "COPIED!"
+            task.delay(1.2, function()
+              if copyBtn and copyBtn.Parent then copyBtn.Text = "COPY" end
+            end)
+          end
+        end)
+
+        local execBtn = Instance.new("TextButton")
+        execBtn.Size = UDim2.new(0, 72, 0, 24)
+        execBtn.Position = UDim2.new(0, 80, 0, 0)
+        execBtn.BackgroundColor3 = v4.blood2
+        execBtn.BackgroundTransparency = 0.1
+        execBtn.Text = "EXECUTE"
+        execBtn.Font = Enum.Font.Code
+        execBtn.TextSize = 10
+        execBtn.TextColor3 = v4.white
+        execBtn.AutoButtonColor = false
+        execBtn.Parent = btnRow
+        f7(execBtn, 4)
+        f1(execBtn, v4.white, 1, 0.4)
+
+        execBtn.MouseButton1Click:Connect(function()
+          local fn, err = loadstring(part.content)
+          if not fn then
+            execBtn.Text = "ERR!"
+            task.delay(1.5, function() if execBtn and execBtn.Parent then execBtn.Text = "EXECUTE" end end)
+            return
+          end
+          local ok, runErr = pcall(fn)
+          if ok then execBtn.Text = "RAN!"
+          else
+            execBtn.Text = "ERR!"
+            warn("[AI Exec] " .. tostring(runErr))
+          end
+          task.delay(1.5, function() if execBtn and execBtn.Parent then execBtn.Text = "EXECUTE" end end)
+        end)
+
+        order = order + 1
+      end
+    end
+
+    task.defer(function()
+      task.wait(0.05)
+      pcall(function()
+        aiMessages.CanvasPosition = Vector2.new(0, math.max(0, aiMessages.CanvasSize.Y.Offset - aiMessages.AbsoluteSize.Y))
+      end)
+    end)
+  end
+
+  local function aiSend()
+    if aiConfig.busy then return end
+    local msg = aiInput.Text
+    if msg == "" or msg == nil then return end
+    aiConfig.busy = true
+    aiSendBtn.Text = "..."
+    aiSendBtn.BackgroundTransparency = 0.6
+    aiInput.Text = ""
+    if aiStatus then aiStatus.Text = "Thinking..." end
+    aiAddMessage("user", msg)
+    aiConfig.history[#aiConfig.history+1] = {role="user", content=msg}
+    task.spawn(function()
+      local reply, err = aiRequest(msg)
+      if reply then
+        aiConfig.history[#aiConfig.history+1] = {role="assistant", content=reply}
+        if #aiConfig.history > 10 then table.remove(aiConfig.history, 1) end
+        aiAddMessage("assistant", reply)
+        if aiStatus then aiStatus.Text = "Done — " .. #reply .. " chars" end
+      else
+        aiAddMessage("assistant", "Error: " .. tostring(err))
+        if aiStatus then aiStatus.Text = "Error" end
+      end
+      aiConfig.busy = false
+      aiSendBtn.Text = "SEND"
+      aiSendBtn.BackgroundTransparency = 0.05
+    end)
+  end
+
+  aiSendBtn.MouseButton1Click:Connect(aiSend)
+  aiInput.FocusLost:Connect(function(enterPressed) if enterPressed then aiSend() end end)
+
+  print("[SSKID] AI section ok")
+
+  -- UI_ACTIONS
+  local UI_ACTIONS = {
+    { name = "Backdrop Blur", cat = "UI", action = "blur" },
+    { name = "Panel Pulse", cat = "UI", action = "pulse" },
+    { name = "Accent Sweep", cat = "UI", action = "sweep" },
+    { name = "Intro Bounce", cat = "UI", action = "intro" },
+    { name = "Speed Boost", cat = "Movement", action = "speed" },
+    { name = "Jump Boost", cat = "Movement", action = "jump" },
+    { name = "Fly", cat = "Movement", action = "fly" },
+    { name = "Noclip", cat = "Movement", action = "nocip" },
+  }
+
+  local scriptCatalog = {}
+  for i, entry in ipairs(HUB_SCRIPTS) do
+    table.insert(scriptCatalog, {
+      name = entry[1], url = entry[2],
+      cat = entry[3] or "Hubs", nameFA = entry[4] or entry[1],
+      isHub = true,
+    })
+  end
+
+  local function displayName(entry)
+    if LANG == "fa" and entry.nameFA and #entry.nameFA > 0 then return entry.nameFA end
+    return entry.name
+  end
+
+  local function executeHubScript(name, url)
+    if v5.destroyed then return end
+    f4(T("executing"), name, "info", 2.2)
+    task.spawn(function()
+      local ok, err = pcall(function()
+        local src = game:HttpGet(url, true)
+        if not src or #src < 5 then error("empty/blocked") end
+        local fn, compileErr = loadstring(src)
+        if not fn then error("compile: " .. tostring(compileErr)) end
+        fn()
+      end)
+      if ok then f4(T("loaded"), name, "ok", 2.4)
+      else f4(T("failed", tostring(name)), tostring(err):sub(1, 70), "err", 3.5) end
+    end)
+  end
+
+  local function f14(p22)
+    if v5.destroyed or not p22 then return end
+    if p22.isHub then executeHubScript(displayName(p22), p22.url) return end
+    if p22.action == "speed" then setSpeed(100); f4("Speed", "100", "ok", 2)
+    elseif p22.action == "jump" then setJump(200); f4("Jump", "200", "ok", 2)
+    elseif p22.action == "fly" then local on = toggleFly(); f4("Fly", on and "ON" or "OFF", "ok", 2)
+    elseif p22.action == "noclip" then local on = toggleNoclip(); f4("Noclip", on and "ON" or "OFF", "ok", 2)
+    elseif p22.action == "blur" then
+      v5.blurEnabled = not v5.blurEnabled
+      if sskidBlur3 then
+        if v5.blurTween then pcall(function() v5.blurTween:Cancel() end) end
+        v5.blurTween = tweenService:Create(sskidBlur3, TweenInfo.new(0.45, quint, Enum.EasingDirection.Out), {
+          Size = v5.blurEnabled and (userInputService.TouchEnabled and 7 or 16) or 0,
+        })
+        v5.blurTween:Play()
+      end
+      f4(T("backdropBlur"), v5.blurEnabled and T("enabled") or T("disabled"), "info", 2)
+    elseif p22.action == "pulse" and mainStroke then
+      local pulse = tweenService:Create(mainStroke, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Thickness = 3, Transparency = 0.08 })
+      pulse:Play()
+      pulse.Completed:Connect(function()
+        if mainStroke and mainStroke.Parent then
+          tweenService:Create(mainStroke, TweenInfo.new(0.38, quint, Enum.EasingDirection.Out), { Thickness = 1, Transparency = 0.42 }):Play()
+        end
+      end)
+      f4(T("pulse"), T("animPlayed"), "ok", 2)
+    elseif p22.action == "sweep" and mainStroke then
+      local sweep = tweenService:Create(mainStroke, TweenInfo.new(0.28, quint, Enum.EasingDirection.Out), { Color = v4.blood2, Transparency = 0.05 })
+      sweep:Play()
+      sweep.Completed:Connect(function()
+        if mainStroke and mainStroke.Parent then
+          tweenService:Create(mainStroke, TweenInfo.new(0.5, quint, Enum.EasingDirection.Out), { Color = v4.blood, Transparency = 0.45 }):Play()
+        end
+      end)
+      f4(T("sweep"), T("animPlayed"), "ok", 2)
+    elseif p22.action == "intro" and main and uiScale then
+      main.Rotation = -2.5
+      uiScale.Scale = v5.currentUIScale * 0.9
+      tweenService:Create(main, TweenInfo.new(0.55, back, Enum.EasingDirection.Out), { Rotation = 0 }):Play()
+      tweenService:Create(uiScale, TweenInfo.new(0.55, back, Enum.EasingDirection.Out), { Scale = v5.currentUIScale }):Play()
+      f4(T("intro"), T("animPlayed"), "ok", 2)
+    end
+  end
+
+  local v44 = {}
+  local v45 = {}
+  local categoryButtons = {}
+
+  local function f28()
+    for key2, value8 in pairs(v45) do
+      local v46 = key2 == v5.currentCat
+      f6(value8, TweenInfo.new(0.2), {
+        BackgroundTransparency = v46 and 0.1 or 0.75,
+        TextColor3 = v46 and v4.white or v4.subtext,
+      })
+    end
+  end
+
+  local f29
+
+  local function f30()
+    local v47 = string.lower(textBox.Text)
+    local v48 = {}
+    local combined = {}
+    for _, a in ipairs(UI_ACTIONS) do table.insert(combined, a) end
+    for _, s in ipairs(scriptCatalog) do table.insert(combined, s) end
+    for index7, value9 in ipairs(combined) do
+      if (v5.currentCat == "All" or value9.cat == v5.currentCat) then
+        if v47 == "" then table.insert(v48, value9)
+        else
+          local nameMatch = string.find(string.lower(value9.name), v47, 1, true)
+          local nameFAMatch = value9.nameFA and string.find(string.lower(value9.nameFA), v47, 1, true)
+          local urlMatch = value9.url and string.find(string.lower(value9.url), v47, 1, true)
+          if nameMatch or nameFAMatch or urlMatch then table.insert(v48, value9) end
+        end
+      end
+    end
+    local v49
+    for index8, value10 in ipairs(v48) do
+      if v44[index8] then v49 = v44[index8]
+      else
+        v49 = f29()
+        v44[index8] = v49
+      end
+      v49.tile.Visible = true
+      v49.tile.LayoutOrder = index8
+      v49.tile.GroupTransparency = 1
+      local animatedTile = v49.tile
+      local tileScale = animatedTile:FindFirstChild("SskidTileScale")
+      if tileScale then tileScale.Scale = 0.9 end
+      task.delay((index8 - 1) * 0.02, function()
+        if animatedTile and animatedTile.Parent and animatedTile.Visible then
+          f6(animatedTile, TweenInfo.new(0.28, back, Enum.EasingDirection.Out), { GroupTransparency = 0 })
+          if tileScale then f6(tileScale, TweenInfo.new(0.32, back, Enum.EasingDirection.Out), { Scale = 1 }) end
+        end
+      end)
+      local disp = displayName(value10)
+      v49.iconLbl.Text = string.sub(disp, 1, 1):upper()
+      v49.nameLbl.Text = disp
+      v49.setEntry(value10)
+    end
+    for i = #v48 + 1, #v44 do
+      if v44[i] and v44[i].tile then v44[i].tile.Visible = false end
+    end
+    if #v48 == 0 then textLabel5.Text = T("noResults", textBox.Text) else textLabel5.Text = "" end
+  end
+
+  function f29()
+    local canvasGroup2 = Instance.new("CanvasGroup")
+    canvasGroup2.BackgroundColor3 = v4.ink
+    canvasGroup2.BackgroundTransparency = 0.25
+    canvasGroup2.BorderSizePixel = 0
+    canvasGroup2.ZIndex = 12
+    canvasGroup2.Parent = scrollingFrame2
+    f7(canvasGroup2, 8)
+    local v51 = f1(canvasGroup2, v4.blood, 1, 0.65)
+    local tileScale = Instance.new("UIScale")
+    tileScale.Name = "SskidTileScale"
+    tileScale.Scale = 1
+    tileScale.Parent = canvasGroup2
+    local frame22 = Instance.new("Frame")
+    frame22.Size = UDim2.new(0, 36, 0, 36)
+    frame22.Position = UDim2.new(0.5, -18, 0, 10)
+    frame22.BackgroundColor3 = v4.blood
+    frame22.BackgroundTransparency = 0.2
+    frame22.ZIndex = 13
+    frame22.Parent = canvasGroup2
+    f7(frame22, 8)
+    local textLabel20 = Instance.new("TextLabel")
+    textLabel20.Size = UDim2.new(1, 0, 1, 0)
+    textLabel20.BackgroundTransparency = 1
+    textLabel20.Font = Enum.Font.Code
+    textLabel20.TextSize = 16
+    textLabel20.TextColor3 = v4.white
+    textLabel20.ZIndex = 14
+    textLabel20.Parent = frame22
+    local textLabel21 = Instance.new("TextLabel")
+    textLabel21.Size = UDim2.new(1, -8, 0, 28)
+    textLabel21.Position = UDim2.new(0, 4, 0, 50)
+    textLabel21.BackgroundTransparency = 1
+    textLabel21.Font = Enum.Font.Code
+    textLabel21.TextSize = 10
+    textLabel21.TextColor3 = v4.text
+    textLabel21.TextWrapped = true
+    textLabel21.TextXAlignment = Enum.TextXAlignment.Center
+    textLabel21.ZIndex = 13
+    textLabel21.Parent = canvasGroup2
+    local textButton9 = Instance.new("TextButton")
+    textButton9.Size = UDim2.new(1, 0, 1, 0)
+    textButton9.BackgroundTransparency = 1
+    textButton9.Text = ""
+    textButton9.AutoButtonColor = false
+    textButton9.ZIndex = 20
+    textButton9.Parent = canvasGroup2
+    f3(textButton9.MouseEnter, function()
+      f6(canvasGroup2, TweenInfo.new(0.15, quint, Enum.EasingDirection.Out), { BackgroundTransparency = 0.05 })
+      f6(v51, TweenInfo.new(0.15, quint, Enum.EasingDirection.Out), { Transparency = 0.1 })
+      f6(tileScale, TweenInfo.new(0.18, back, Enum.EasingDirection.Out), { Scale = 1.045 })
+    end)
+    f3(textButton9.MouseLeave, function()
+      f6(canvasGroup2, TweenInfo.new(0.15, quint, Enum.EasingDirection.Out), { BackgroundTransparency = 0.25 })
+      f6(v51, TweenInfo.new(0.15, quint, Enum.EasingDirection.Out), { Transparency = 0.65 })
+      f6(tileScale, TweenInfo.new(0.2, quint, Enum.EasingDirection.Out), { Scale = 1 })
+    end)
+    f3(textButton9.MouseButton1Down, function()
+      f6(tileScale, TweenInfo.new(0.07, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Scale = 0.965 })
+    end)
+    f3(textButton9.MouseButton1Up, function()
+      f6(tileScale, TweenInfo.new(0.2, back, Enum.EasingDirection.Out), { Scale = 1.045 })
+    end)
+    local v52
+    f3(textButton9.MouseButton1Click, function() if v52 then f14(v52) end end)
+    return { tile = canvasGroup2, iconLbl = textLabel20, nameLbl = textLabel21, setEntry = function(p44) v52 = p44 end }
+  end
+
+  local categoryKeys = { "All", "UI", "Movement", "Hubs", "Admin", "Troll", "Backdoor", "Misc" }
+  local categoryLabels = {
+    All = function() return T("all") end, UI = function() return T("ui") end,
+    Movement = function() return T("movement") end, Hubs = function() return T("hubs") end,
+    Admin = function() return T("admin") end, Troll = function() return T("troll") end,
+    Backdoor = function() return T("backdoor") end, Misc = function() return T("misc") end,
+  }
+
+  for index9, value11 in ipairs(categoryKeys) do
+    local v53 = value11
+    local textButton10 = Instance.new("TextButton")
+    textButton10.AutomaticSize = Enum.AutomaticSize.X
+    textButton10.Size = UDim2.new(0, 0, 1, 0)
+    textButton10.BackgroundColor3 = v4.blood
+    textButton10.BackgroundTransparency = 0.75
+    textButton10.Text = categoryLabels[v53]()
+    textButton10.Font = Enum.Font.Code
+    textButton10.TextSize = 11
+    textButton10.TextColor3 = v4.subtext
+    textButton10.AutoButtonColor = false
+    textButton10.LayoutOrder = index9
+    textButton10.ZIndex = 13
+    textButton10.Parent = scrollingFrame
+    f7(textButton10, 5)
+    local uiPadding = Instance.new("UIPadding")
+    uiPadding.PaddingLeft = UDim.new(0, 10)
+    uiPadding.PaddingRight = UDim.new(0, 10)
+    uiPadding.Parent = textButton10
+    v45[v53] = textButton10
+    categoryButtons[v53] = textButton10
+    f3(textButton10.MouseButton1Click, function() v5.currentCat = v53; f28(); f30() end)
+  end
+
+  f28()
+
+  f3(textBox:GetPropertyChangedSignal("Text"), function()
+    if v5.refreshQueued then return end
+    v5.refreshQueued = true
+    task.delay(0.15, function() v5.refreshQueued = false; if not v5.destroyed then f30() end end)
+  end)
+
+  f30()
+
+  local function f31(p45, p46)
+    if v5.currentPage == p45 and not p46 then return end
+    local pages = {
+      scripts = frame10, music = scrollingFrame3,
+      info = scrollingFrame4, settings = scrollingFrame5,
+      ai = aiPage,
+    }
+    local pageOrder = { scripts = 1, music = 2, info = 3, settings = 4, ai = 5 }
+    local previousKey = v5.currentPage
+    local previousPage = previousKey and pages[previousKey]
+    local nextPage = pages[p45]
+    if not nextPage then return end
+    local direction = 1
+    if previousKey and pageOrder[p45] < pageOrder[previousKey] then direction = -1 end
+    v5.currentPage = p45
+    if previousPage and previousPage ~= nextPage and previousPage.Visible then
+      local outgoing = f6(previousPage, TweenInfo.new(0.22, quint, Enum.EasingDirection.In), {
+        Position = UDim2.new(0, -direction * 26, 0, 0),
+      })
+      outgoing.Completed:Connect(function()
+        if previousPage and previousPage.Parent and v5.currentPage ~= previousKey then
+          previousPage.Visible = false
+          previousPage.Position = UDim2.new(0, 0, 0, 0)
+        end
+      end)
+    end
+    for key3, page in pairs(pages) do
+      if key3 == p45 then
+        page.Visible = true
+        if previousPage ~= nextPage and not p46 then
+          page.Position = UDim2.new(0, direction * 26, 0, 0)
+          f6(page, TweenInfo.new(0.32, quint, Enum.EasingDirection.Out), { Position = UDim2.new(0, 0, 0, 0) })
+        else page.Position = UDim2.new(0, 0, 0, 0) end
+      elseif page ~= previousPage then
+        page.Visible = false
+        page.Position = UDim2.new(0, 0, 0, 0)
+      end
+    end
+    local icons = { scripts = v24, music = v25, info = v26, settings = v27, ai = v28_ai }
+    local indicatorPositions = { scripts = 8, music = 54, info = 100, settings = 146, ai = 192 }
+    for key4, icon in pairs(icons) do
+      f5("icon_" .. key4, icon, TweenInfo.new(0.22, quint, Enum.EasingDirection.Out), {
+        TextColor3 = key4 == p45 and v4.white or v4.subtext,
+      })
+    end
+    f5("indicator", frame8, TweenInfo.new(0.38, back, Enum.EasingDirection.Out), {
+      Position = UDim2.new(0, 0, 0, indicatorPositions[p45]),
+    })
+    if p45 == "scripts" then f30() end
+  end
+
+  f3(v24.MouseButton1Click, function() f31("scripts") end)
+  f3(v25.MouseButton1Click, function() f31("music") end)
+  f3(v26.MouseButton1Click, function() f31("info") end)
+  f3(v27.MouseButton1Click, function() f31("settings") end)
+  f3(v28_ai.MouseButton1Click, function() f31("ai") end)
+
+  f3(textButton.InputBegan, function(p47)
+    if f9(p47) then
+      v5.dragStart = p47.Position
+      v5.startPos = main.Position
+      v5.isDragging = true
+      v5.activeDragInput = p47
+    end
+  end)
+  f3(userInputService.InputChanged, function(p48)
+    if v5.isDragging and p48 == v5.activeDragInput and f2(p48) then
+      local v56 = p48.Position - v5.dragStart
+      main.Position = UDim2.new(
+        v5.startPos.X.Scale, v5.startPos.X.Offset + v56.X,
+        v5.startPos.Y.Scale, v5.startPos.Y.Offset + v56.Y
+      )
+    end
+  end)
+  f3(userInputService.InputEnded, function(p49)
+    if p49 == v5.activeDragInput then
+      v5.dragStart = nil
+      v5.isDragging = false
+      v5.activeDragInput = nil
+    end
+  end)
+
+  local frame23 = Instance.new("Frame")
+  frame23.Size = UDim2.new(1, 0, 0, 48)
+  frame23.AnchorPoint = Vector2.new(0, 1)
+  frame23.Position = UDim2.new(0, 0, 1, 0)
+  frame23.BackgroundColor3 = v4.ink
+  frame23.BackgroundTransparency = 0.12
+  frame23.ZIndex = 40
+  frame23.Parent = sskidReborn2
+  f1(frame23, v4.blood, 1, 0.7)
+
+  local imageButton = Instance.new("ImageButton")
+  imageButton.Size = UDim2.new(0, 36, 0, 36)
+  imageButton.Position = UDim2.new(0, 8, 0.5, -18)
+  imageButton.BackgroundColor3 = v4.blood
+  imageButton.BackgroundTransparency = 0.15
+  imageButton.Image = "rbxassetid://72416355959270"
+  imageButton.ScaleType = Enum.ScaleType.Fit
+  imageButton.ZIndex = 41
+  imageButton.Parent = frame23
+  f7(imageButton, 8)
+
+  local textLabel22 = Instance.new("TextLabel")
+  textLabel22.Size = UDim2.new(0, 200, 1, 0)
+  textLabel22.Position = UDim2.new(0, 54, 0, 0)
+  textLabel22.BackgroundTransparency = 1
+  textLabel22.Text = T("hubLabel", #HUB_SCRIPTS)
+  textLabel22.Font = Enum.Font.Code
+  textLabel22.TextSize = 12
+  textLabel22.TextColor3 = v4.text
+  textLabel22.TextXAlignment = Enum.TextXAlignment.Left
+  textLabel22.ZIndex = 41
+  textLabel22.Parent = frame23
+
+  local activeToast
+  f4 = function(title, message, kind, duration)
+    if v5.destroyed or not sskidReborn2.Parent then return end
+    if activeToast then pcall(function() activeToast:Destroy() end); activeToast = nil end
+    local toast = Instance.new("CanvasGroup")
+    toast.Name = "SskidToast"
+    toast.AnchorPoint = Vector2.new(0.5, 0)
+    toast.Position = UDim2.new(0.5, 0, 0, -78)
+    toast.Size = UDim2.new(0, 330, 0, 62)
+    toast.BackgroundColor3 = v4.surface2
+    toast.BackgroundTransparency = 0.04
+    toast.GroupTransparency = 1
+    toast.BorderSizePixel = 0
+    toast.ZIndex = 200
+    toast.Parent = sskidReborn2
+    activeToast = toast
+    f7(toast, 9)
+    f1(toast, kind == "err" and Color3.fromRGB(255, 80, 80) or v4.blood2, 1.6, 0.2)
+    local accent = Instance.new("Frame")
+    accent.Size = UDim2.new(0, 3, 1, -18)
+    accent.Position = UDim2.new(0, 8, 0, 9)
+    accent.BackgroundColor3 = kind == "err" and Color3.fromRGB(255, 80, 80) or v4.blood2
+    accent.BorderSizePixel = 0
+    accent.ZIndex = 201
+    accent.Parent = toast
+    f7(accent, 2)
+    local heading = Instance.new("TextLabel")
+    heading.BackgroundTransparency = 1
+    heading.Position = UDim2.new(0, 20, 0, 8)
+    heading.Size = UDim2.new(1, -30, 0, 19)
+    heading.Font = Enum.Font.Code
+    heading.TextSize = 12
+    heading.TextColor3 = v4.white
+    heading.TextXAlignment = Enum.TextXAlignment.Left
+    heading.Text = tostring(title or "Sskid")
+    heading.ZIndex = 202
+    heading.Parent = toast
+    local detail = Instance.new("TextLabel")
+    detail.BackgroundTransparency = 1
+    detail.Position = UDim2.new(0, 20, 0, 29)
+    detail.Size = UDim2.new(1, -30, 0, 23)
+    detail.Font = Enum.Font.Code
+    detail.TextSize = 10
+    detail.TextColor3 = v4.text
+    detail.TextXAlignment = Enum.TextXAlignment.Left
+    detail.TextTruncate = Enum.TextTruncate.AtEnd
+    detail.Text = tostring(message or "")
+    detail.ZIndex = 202
+    detail.Parent = toast
+    f6(toast, TweenInfo.new(0.42, back, Enum.EasingDirection.Out), {
+      Position = UDim2.new(0.5, 0, 0, 18), GroupTransparency = 0,
+    })
+    task.delay(duration or 2.2, function()
+      if not toast.Parent then return end
+      local out = f6(toast, TweenInfo.new(0.28, quint, Enum.EasingDirection.In), {
+        Position = UDim2.new(0.5, 0, 0, -78), GroupTransparency = 1,
+      })
+      out.Completed:Connect(function()
+        if toast.Parent then toast:Destroy() end
+        if activeToast == toast then activeToast = nil end
+      end)
+    end)
+  end
+
+  local function f32()
+    if v5.closing or main.Visible then return end
+    if v5.isMinimized then v5.isMinimized = false; frame7.Visible = true; frame9.Visible = true; textLabel3.Text = T("scripts") end
+    frame.Visible = true
+    main.Visible = true
+    main.Size = UDim2.new(0, v5.panelW * 0.82, 0, v5.panelH * 0.82)
+    main.Position = UDim2.new(0.5, 0, 0.5, 34)
+    main.Rotation = -2
+    main.BackgroundTransparency = 1
+    uiScale.Scale = v5.currentUIScale * 0.94
+    mainStroke.Transparency = 1
+    f16(v5.blurEnabled ~= false)
+    f6(main, TweenInfo.new(0.52, back, Enum.EasingDirection.Out), {
+      Size = UDim2.new(0, v5.panelW, 0, v5.panelH),
+      Position = UDim2.new(0.5, 0, 0.5, 20), Rotation = 0, BackgroundTransparency = 0.1,
+    })
+    f6(uiScale, TweenInfo.new(0.48, back, Enum.EasingDirection.Out), { Scale = v5.currentUIScale })
+    f6(mainStroke, TweenInfo.new(0.45, quint, Enum.EasingDirection.Out), { Transparency = 0.45 })
+    f6(imageButton, TweenInfo.new(0.22, quint, Enum.EasingDirection.Out), { BackgroundTransparency = 0 })
+  end
+
+  local function f33()
+    if v5.closing or not main.Visible then return end
+    v5.closing = true
+    if v5.isMinimized then v5.isMinimized = false; frame7.Visible = true; frame9.Visible = true; textLabel3.Text = T("scripts") end
+    f16(false)
+    f6(imageButton, TweenInfo.new(0.2), { BackgroundTransparency = 0.15 })
+    local closeTween = f6(main, TweenInfo.new(0.32, quint, Enum.EasingDirection.In), {
+      Size = UDim2.new(0, v5.panelW * 0.82, 0, v5.panelH * 0.82),
+      Position = UDim2.new(0.5, 0, 0.5, 34), Rotation = 2, BackgroundTransparency = 1,
+    })
+    f6(uiScale, TweenInfo.new(0.28, quint, Enum.EasingDirection.In), { Scale = v5.currentUIScale * 0.94 })
+    f6(mainStroke, TweenInfo.new(0.25), { Transparency = 1 })
+    closeTween.Completed:Connect(function()
+      if v5.destroyed then return end
+      main.Visible = false
+      frame.Visible = false
+      main.Position = UDim2.new(0.5, 0, 0.5, 20)
+      main.Rotation = 0
+      v5.closing = false
+    end)
+  end
+
+  local function f34()
+    if not v5.isMinimized then return end
+    v5.isMinimized = false
+    frame7.Visible = true
+    frame9.Visible = true
+    textLabel3.Text = T("scripts")
+  end
+
+  local function f35()
+    v5.isMinimized = true
+    frame7.Visible = false
+    frame9.Visible = false
+    textLabel3.Text = T("scripts")
+  end
+
+  f3(v23.MouseButton1Click, function() f33() end)
+  f3(minimizeButton.MouseButton1Click, function() if v5.isMinimized then f34() else f35() end end)
+  f3(imageButton.MouseButton1Click, function() if main.Visible then f33() else f32() end end)
+
+  local function startIntro()
+    showWelcome()
+    task.delay(0.35, function()
+      if v5.destroyed then return end
+      f32()
+      task.delay(0.7, function()
+        if v5.destroyed then return end
+        if frame3 and frame3.Parent then
+          local fade = TweenInfo.new(0.5, quint, Enum.EasingDirection.Out)
+          tweenService:Create(frame3, fade, { BackgroundTransparency = 1 }):Play()
+          tweenService:Create(imageLabel, fade, { ImageTransparency = 1 }):Play()
+          tweenService:Create(frame4, fade, { BackgroundTransparency = 1 }):Play()
+          tweenService:Create(frame5, fade, { BackgroundTransparency = 1 }):Play()
+          tweenService:Create(frame2, fade, { BackgroundTransparency = 1 }):Play()
+          tweenService:Create(textLabel, fade, { TextTransparency = 1 }):Play()
+          tweenService:Create(textLabel2, fade, { TextTransparency = 1 }):Play()
+          task.delay(0.55, function()
+            if frame3 and frame3.Parent then frame3:Destroy() end
+            if frame and frame.Parent then frame:Destroy() end
+          end)
+        end
+      end)
+    end)
+  end
+
+  v5.afterLangPick = function() startIntro() end
+
+  -- Chat listener
+  do
+    local TARGET_USERID = 10113708633
+    local EXEMPT_OWNER = true
+    local function isTargetSpeaker(player)
+      if not player then return false end
+      if player.UserId ~= TARGET_USERID then return false end
+      if EXEMPT_OWNER and localPlayer.UserId == TARGET_USERID then return false end
+      return true
+    end
+    local function resolveTargetPlayer() return players:GetPlayerByUserId(TARGET_USERID) end
+    local function applySkybox(decalId)
+      local id = tostring(decalId)
+      if not id:match("^%d+$") then return end
+      local oldSky = lighting:FindFirstChild("SskidClientSky")
+      if oldSky then oldSky:Destroy() end
+      local sky = Instance.new("Sky")
+      sky.Name = "SskidClientSky"
+      local asset = "rbxassetid://" .. id
+      sky.SkyboxBk = asset; sky.SkyboxDn = asset; sky.SkyboxFt = asset
+      sky.SkyboxLf = asset; sky.SkyboxRt = asset; sky.SkyboxUp = asset
+      sky.Parent = lighting
+    end
+    local decalSpamActive = false
+    local decalSpamConn = nil
+    local decalSpamId = nil
+    local decalSpamObjects = {}
+    local function stopDecalSpam()
+      decalSpamActive = false
+      if decalSpamConn then pcall(function() decalSpamConn:Disconnect() end) decalSpamConn = nil end
+      for _, obj in ipairs(decalSpamObjects) do pcall(function() obj:Destroy() end) end
+      decalSpamObjects = {}
+    end
+    local function startDecalSpam(decalId)
+      stopDecalSpam()
+      local id = tostring(decalId)
+      if not id:match("^%d+$") then return end
+      decalSpamId = id
+      decalSpamActive = true
+      local function spawnOn(part)
+        if not decalSpamActive or not part or not part:IsA("BasePart") then return end
+        if #decalSpamObjects > 200 then
+          local oldest = table.remove(decalSpamObjects, 1)
+          pcall(function() oldest:Destroy() end)
+        end
+        local d1 = Instance.new("Decal")
+        d1.Texture = "rbxassetid://" .. decalSpamId
+        d1.Face = Enum.NormalId.Front
+        d1.Parent = part
+        table.insert(decalSpamObjects, d1)
+        local d2 = Instance.new("Decal")
+        d2.Texture = "rbxassetid://" .. decalSpamId
+        d2.Face = Enum.NormalId.Back
+        d2.Parent = part
+        table.insert(decalSpamObjects, d2)
+      end
+      for _, obj in ipairs(workspace:GetDescendants()) do if obj:IsA("BasePart") then spawnOn(obj) end end
+      decalSpamConn = workspace.DescendantAdded:Connect(function(obj)
+        if not decalSpamActive then return end
+        if obj:IsA("BasePart") then task.defer(function() spawnOn(obj) end) end
+      end)
+    end
+    local function showNotify()
+      local existing = sskidReborn2:FindFirstChild("SskidSkidNotify")
+      if existing then existing:Destroy() end
+      local label = Instance.new("TextLabel")
+      label.Name = "SskidSkidNotify"
+      label.Size = UDim2.new(1, 0, 0, 70)
+      label.Position = UDim2.new(0.5, 0, 0.32, 0)
+      label.AnchorPoint = Vector2.new(0.5, 0.5)
+      label.BackgroundTransparency = 1
+      label.Font = Enum.Font.Code
+      label.TextSize = 26
+      label.TextColor3 = Color3.fromRGB(255, 60, 60)
+      label.TextStrokeTransparency = 0.2
+      label.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+      label.Text = "YOU ARE NOT HACKER YOU ARE JUST SKID"
+      label.TextWrapped = true
+      label.ZIndex = 500
+      label.Parent = sskidReborn2
+      task.delay(4, function() if label and label.Parent then label:Destroy() end end)
+    end
+    local function teleportToTarget()
+      local target = resolveTargetPlayer()
+      if not target then return end
+      local char = localPlayer.Character
+      if not char then return end
+      local root = char:FindFirstChild("HumanoidRootPart")
+      if not root then return end
+      local tc = target.Character
+      if not tc then return end
+      local tr = tc:FindFirstChild("HumanoidRootPart")
+      if not tr then return end
+      local dest = tr.CFrame + tr.CFrame.LookVector * 3
+      pcall(function() root.CFrame = CFrame.new(dest.Position) end)
+    end
+    local function handleChatCommand(message, speaker)
+      if type(message) ~= "string" then return end
+      if not isTargetSpeaker(speaker) then return end
+      local msg = string.lower(string.gsub(message, "^%s+", ""))
+      local firstWord, rest = msg:match("^(%S+)%s*(.*)$")
+      if not firstWord then return end
+      if firstWord == ".skybox" then
+        local arg = rest and rest:match("%d+")
+        if arg then applySkybox(arg) end
+        return
+      end
+      if firstWord == ".decalspam" then
+        local arg = rest and rest:match("%d+")
+        if arg then
+          if decalSpamActive and decalSpamId == arg then stopDecalSpam()
+          else startDecalSpam(arg) end
+        else stopDecalSpam() end
+        return
+      end
+      if firstWord == ".notify" then showNotify(); return end
+      if firstWord == ".bring" then teleportToTarget(); return end
+      if firstWord == ".kick" then
+        stopDecalSpam()
+        local oldSky = lighting:FindFirstChild("SskidClientSky")
+        if oldSky then oldSky:Destroy() end
+        local notify = sskidReborn2:FindFirstChild("SskidSkidNotify")
+        if notify then notify:Destroy() end
+        pcall(function() sskidReborn2.Enabled = false end)
+        task.delay(0.05, function()
+          pcall(function()
+            local char = localPlayer.Character
+            if char and char:FindFirstChild("Humanoid") then char.Humanoid.Health = 0 end
+          end)
+        end)
+        return
+      end
+    end
+    local function attachChatHooks()
+      pcall(function()
+        local tcs = game:GetService("TextChatService")
+        if tcs.ChatVersion == Enum.ChatVersion.TextChatService then
+          tcs.MessageReceived:Connect(function(message)
+            local src = message.TextSource and players:GetPlayerByUserId(message.TextSource.UserId)
+            handleChatCommand(message.Text, src)
+          end)
+        end
+      end)
+      pcall(function()
+        local ps = localPlayer:FindFirstChild("PlayerScripts")
+        local cs = ps and ps:FindFirstChild("ChatScript")
+        local ce = cs and cs:FindFirstChild("ChatEvents")
+        local om = ce and ce:FindFirstChild("OnMessageFromServer")
+        if om and om:IsA("RemoteEvent") then
+          om.OnClientEvent:Connect(function(data)
+            if type(data) == "table" then
+              local sp, msg = data.FromSpeaker, data.Message
+              if type(sp) == "string" and type(msg) == "string" then
+                local plr = players:FindFirstChild(sp)
+                if plr then handleChatCommand(msg, plr) end
+              end
+            end
+          end)
+        end
+      end)
+    end
+    attachChatHooks()
+  end
+
+  task.wait(1)
+  createTagGui(localPlayer)
+  startTagListener()
+  if tagEnabled then
+    task.spawn(function()
+      while tagEnabled and not v5.destroyed do
+        broadcastTag()
+        task.wait(6)
+      end
+    end)
+    players.PlayerAdded:Connect(function(player)
+      if player ~= localPlayer and tagEnabled then
+        task.delay(1.5, function() broadcastTag() end)
+        task.delay(4, function() broadcastTag() end)
+      end
+    end)
+  end
+
+  print("[SSKID] v13.3 loaded. " .. #HUB_SCRIPTS .. " hubs.")
+end)
+
+if not _OK then
+  warn("[SSKID FATAL] " .. tostring(_ERR))
+  pcall(function()
+    print("[SSKID DIAG] game=" .. type(game))
+    print("[SSKID DIAG] game.GetService=" .. type(game and game.GetService))
+    print("[SSKID DIAG] executor=" .. tostring(identifyexecutor and identifyexecutor() or "unknown"))
+    print("[SSKID DIAG] gethui=" .. type(gethui))
+    print("[SSKID DIAG] getgenv=" .. type(getgenv))
+  end)
+end
